@@ -1,69 +1,74 @@
 # Nukkad Web
 
-Apna business website: 3D animation, live demos, enquiry form, database aur admin panel.
+A business website for selling web and software projects, with 3D animation, live demos, an enquiry form, a database and an admin panel.
 
-**Bana hai:** Next.js 16, React 19, TypeScript, PostgreSQL (Drizzle ORM), GSAP, WebGL aur three.js.
+**Built with:** Next.js 16, React 19, TypeScript, PostgreSQL (Drizzle ORM), GSAP, WebGL and three.js.
 
-## Computer par chalana
+## Features
 
-Node.js 20.9 ya naya chahiye.
+- Animated WebGL shutter that lifts as you scroll
+- Project showcase with links to live websites
+- Interactive view of four software portals: student, parent, teacher and admin
+- 3D sofa that visitors can turn and change the fabric of
+- Seven demo websites, two of them in 3D
+- Enquiry form with validation and rate limiting
+- Admin panel for enquiries, projects, prices and contact details
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
 
 ```bash
 npm install
 cp .env.example .env      # Windows: copy .env.example .env
 ```
 
-`.env` me `ADMIN_EMAIL` aur `ADMIN_PASSWORD` (10+ characters) bharo. `DATABASE_URL` khali chhod do, local database khud ban jayega.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 10 characters) in `.env`. Leave `DATABASE_URL` empty to use a local database that is created for you.
 
 ```bash
 npm run dev
 ```
 
 - Website: http://localhost:3000
-- Admin: http://localhost:3000/admin
+- Admin panel: http://localhost:3000/admin
 
-## Online karna (Vercel + Neon)
+## Deploy to Vercel with Neon
 
-1. [neon.tech](https://neon.tech) par project banao aur **pooled** connection string copy karo.
-2. [vercel.com/new](https://vercel.com/new) par ye GitHub repo import karo.
-3. Environment Variables me daalo: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SITE_URL` (jaise `https://aapkadomain.in`).
-4. Deploy dabao. Tables, projects, prices aur pehla admin build ke time khud ban jate hain.
-5. `/admin/settings` me business name, WhatsApp, phone aur email bharo.
+1. Create a project on [neon.tech](https://neon.tech) and copy the **pooled** connection string.
+2. Import this repository at [vercel.com/new](https://vercel.com/new).
+3. Add these environment variables: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SITE_URL` (for example `https://yourdomain.com`).
+4. Deploy. The build creates the tables, the starting content and the first admin.
+5. Open `/admin/settings` and fill in the business name, WhatsApp number, phone and email.
 
-Vercel ka Hobby plan sirf personal kaam ke liye hai. Business ke liye Pro plan lo, ya neeche wala VPS tareeka use karo.
+Vercel's Hobby plan is for personal use only. For a business, use the Pro plan or your own server.
 
-## Apne server (VPS) par
+## Deploy to your own server
 
 ```bash
-cp .env.example .env      # admin details, SITE_URL aur DB_PASSWORD bharo
+cp .env.example .env      # fill in the admin details, SITE_URL and DB_PASSWORD
 docker compose up -d --build
 ```
 
-Port 3000 ke aage Nginx ya Caddy lagao, HTTPS ke saath. Admin login sirf HTTPS (ya localhost) par chalta hai.
+Put Nginx or Caddy with HTTPS in front of port 3000. The admin login works only over HTTPS or on localhost.
 
-## Admin panel se kya badal sakte ho
+## Reset the admin password
 
-- Enquiry dekhna, status aur note likhna
-- Projects jodna, badalna, photo lagana, GitHub se import karna
-- Plans aur prices
-- Business name, phone, WhatsApp, email, address
+Set a new `ADMIN_PASSWORD` in `.env`, then run `npm run admin`.
 
-Password bhool gaye? `.env` me naya `ADMIN_PASSWORD` likho aur `npm run admin` chalao.
+## Project structure
 
-## Code kahan hai
-
-| Jagah | Kya hai |
+| Path | Contents |
 |---|---|
 | `src/app/(site)` | Public pages |
 | `src/app/admin` | Admin panel |
-| `src/app/actions.ts`, `src/app/admin/actions.ts` | Backend |
-| `src/db` | Tables aur pehla content |
-| `src/components` | Shutter, portals, 3D sofa, form |
-| `src/three/stage.ts` | 3D engine. Badalne ke baad `npm run build:3d` |
-| `public/demos` | 7 demo websites |
+| `src/app/actions.ts`, `src/app/admin/actions.ts` | Backend logic |
+| `src/db` | Database tables and starting content |
+| `src/components` | Shutter, portals, 3D sofa and form |
+| `src/three/stage.ts` | 3D engine. Run `npm run build:3d` after changing it |
+| `public/demos` | Demo websites |
 
-## Dhyan rakho
+## Notes
 
-- `.env` kabhi GitHub par mat daalna.
-- Photos aur 3D models ke credits `public/photos/CREDITS.md` me hain. 3D demos ke footer wali credit line mat hatana.
-- Demo websites ke orders kahin nahi jate, wo sirf dikhane ke liye hain.
+- Never commit `.env`.
+- Photo and 3D model credits are in `public/photos/CREDITS.md`. Keep the credit line in the footer of the 3D demos.
+- The demo websites are samples. Orders placed in them are not sent anywhere.
