@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/cn';
 import type { Stage } from '@/three/stage';
+import { Button } from './ui/button';
 
-/* name in the 3D file, name for people, swatch, wall colour */
-const FABRICS = [['Navy', 'Navy', '#2c4a94', '#9db4dd'], ['Champagne', 'Champagne', '#d8c3a0', '#7d8f7a'], ['Gray', 'Grey', '#8b8d92', '#f0c24b'], ['Black', 'Black', '#26262b', '#e58a72'], ['Pale Pink', 'Pink', '#f0dcd8', '#7c2b46']] as const;
+/* name in the 3D file, name for people, swatch */
+const FABRICS = [['Navy', 'Navy', '#2c4a94'], ['Champagne', 'Champagne', '#d8c3a0'], ['Gray', 'Grey', '#8b8d92'], ['Black', 'Black', '#26262b'], ['Pale Pink', 'Pink', '#f0dcd8']] as const;
 
 /** A real 3D sofa: scrolling turns it, dragging spins it, swatches change the fabric. */
 export function Turntable() {
@@ -25,12 +27,10 @@ export function Turntable() {
   }, []);
   const pick = (i: number) => { setOn(i); want.current = i; stage.current?.variant(FABRICS[i][0]); };
   return (
-    <section className="turn" ref={box} style={{ '--room': FABRICS[on][3] } as React.CSSProperties} aria-label="3D product view">
-      <h2 aria-hidden="true">Turn it around</h2><h2 className="vh">Products your customers can turn around</h2>
-      <div className={live ? 'plinth live' : 'plinth'}><img src="/models/sofa.webp" alt="Curved velvet sofa" loading="lazy" /><canvas ref={cv} tabIndex={0} role="img" aria-label="3D sofa. Drag, or use the left and right arrow keys, to turn it." /></div>
-      <div className="wrap ctl"><p className="lead">Drag the sofa. Change its fabric. Your products can stand on your website like this too.</p>
-        <div className="sws" role="group" aria-label="Fabric colour">{FABRICS.map((f, i) => <button key={f[0]} type="button" style={{ '--c': f[2] } as React.CSSProperties} aria-label={f[1]} aria-pressed={on === i} onClick={() => pick(i)} />)}</div>
-        <Link className="btn" href="/work/furniture">Open the 3D shop</Link></div>
+    <section ref={box} className="turn relative overflow-hidden transition-colors duration-700" style={{ backgroundColor: `color-mix(in oklab, ${FABRICS[on][2]} 42%, #07080b)` }} aria-label="3D product view"><div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_45%,#ffffff2e,transparent_75%),linear-gradient(#07080b,transparent_22%,transparent_78%,#07080b)]" />
+      <div className="wrap relative py-24"><h3 className="h-lg mx-auto max-w-[14ch] text-center">Let customers turn the product</h3>
+        <div className={live ? 'plinth live' : 'plinth'}><img src="/models/sofa.webp" alt="Curved velvet sofa" loading="lazy" /><canvas ref={cv} tabIndex={0} role="img" aria-label="3D sofa. Drag, or use the left and right arrow keys, to turn it." /></div>
+        <div className="glass mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-5 rounded-3xl p-5 sm:pl-8"><p className="max-w-[36ch]">Drag the sofa and change its fabric. This is a real 3D model, not a video.</p><div className="flex gap-2.5" role="group" aria-label="Fabric colour">{FABRICS.map((x, i) => <button key={x[0]} type="button" aria-label={x[1]} aria-pressed={on === i} onClick={() => pick(i)} className={cn('size-12 rounded-full border-4 border-[#12151d] ring-1 ring-white/40', on === i && 'ring-2 ring-white')} style={{ background: x[2] }} />)}</div><Button asChild size="md"><Link href="/work/furniture">Open the 3D shop</Link></Button></div></div>
     </section>
   );
 }

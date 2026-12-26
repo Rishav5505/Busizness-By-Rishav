@@ -1,17 +1,19 @@
+import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import type { Metadata } from 'next';
-import { EnquiryForm } from '@/components/EnquiryForm';
-import { getPlans, getProjects, getSettings } from '@/lib/data';
+import { Booking, ProjectForm } from '@/components/Forms';
+import { PageHead } from '@/components/blocks';
+import { Button } from '@/components/ui/button';
+import { SERVICES } from '@/content/site';
+import { getOpenDays, getSettings } from '@/lib/data';
 import { waLink } from '@/lib/util';
 
-export const metadata: Metadata = { title: 'Get a website', description: 'Tell us about your business and we will call you back.' };
+export const metadata: Metadata = { title: 'Contact', description: 'Start a project or book a 30-minute call. Call times show in your own time zone.', alternates: { canonical: '/contact' } };
 export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [q, s, work, plans] = await Promise.all([searchParams, getSettings(), getProjects(), getPlans()]);
-  const kinds = [...new Set(work.map(p => p.kind))], names = plans.map(p => p.name), pick = (v: unknown, from: string[]) => from.find(x => x === v) ?? '';
-  return (
-    <section className="enq"><div className="wrap ask" style={{ paddingBlock: 'clamp(40px, 7vw, 100px)' }}>
-      <div><h1 style={{ fontSize: 'clamp(3.2rem, 8vw, 7rem)' }}>Tell us about your shop</h1><p className="lead" style={{ margin: '18px 0 28px' }}>We read every enquiry ourselves and call you back.</p>
-        {s.whatsapp && <a className="btn" href={waLink(s.whatsapp, `Hello ${s.brand}, I want a website.`)}>Message on WhatsApp</a>}{s.phone && <p style={{ marginTop: 18 }}><strong>Phone</strong><br />{s.phone}</p>}{s.email && <p style={{ marginTop: 10 }}><strong>Email</strong><br />{s.email}</p>}</div>
-      <EnquiryForm kinds={kinds} plans={names} need={pick(q.need, kinds)} plan={pick(q.plan, names)} />
-    </div></section>
-  );
+  const [q, s, days] = await Promise.all([searchParams, getSettings(), getOpenDays()]), need = SERVICES.find(x => x.title === q.need)?.title ?? '';
+  const ways = [s.email && [Mail, `mailto:${s.email}`, s.email], s.whatsapp && [MessageCircle, waLink(s.whatsapp, `Hello ${s.brand}, I would like to talk about a project.`), 'WhatsApp'], s.phone && [Phone, `tel:${s.phone.replace(/[^\d+]/g, '')}`, s.phone]].filter(Boolean) as [typeof Mail, string, string][];
+  return (<>
+    <PageHead title="Start with a conversation" text="Send the details of your project, or pick a time for a call. Both reach the people who do the work.">{ways.length > 0 && <ul className="flex flex-wrap gap-3">{ways.map(([I, h, t]) => <li key={h}><Button asChild variant="line" size="md"><a href={h}><I aria-hidden="true" />{t}</a></Button></li>)}</ul>}</PageHead>
+    <section className="wrap grid gap-14 pb-28 lg:grid-cols-[1fr_1.7fr]" id="project"><h2 className="h-lg max-w-[8ch]">Your project</h2><ProjectForm need={need} /></section>
+    <section className="border-t border-line bg-coal" id="call"><div className="wrap grid gap-14 py-28 lg:grid-cols-[1fr_1.7fr]"><div><h2 className="h-lg max-w-[8ch]">Book a call</h2><p className="lead mt-6">Thirty minutes, no slides. Bring the problem and we will bring questions.</p></div>{s.booking ? <div><Button asChild><a href={s.booking} target="_blank" rel="noopener">Choose a time<ArrowUpRight aria-hidden="true" /></a></Button></div> : <Booking days={days} />}</div></section>
+  </>);
 }

@@ -1,5 +1,5 @@
 {
-  "name": "nukkad-web",
+  "name": "business-website",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -14,31 +14,49 @@
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/setup.ts",
     "admin": "tsx scripts/admin.ts",
-    "build:3d": "esbuild src/three/stage.ts --bundle --minify --format=esm --outfile=public/demos/stage3d.js"
+    "build:3d": "esbuild src/three/stage.ts --bundle --minify --format=esm --outfile=public/demos/stage3d.js",
+    "lint": "eslint src scripts tests",
+    "test": "vitest run tests/unit",
+    "test:site": "playwright test"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@fontsource/barlow": "^6.0.0",
-    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource-variable/onest": "^6.0.0",
+    "@radix-ui/react-accordion": "^1.3.7",
+    "@radix-ui/react-slot": "^1.5.5",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.1",
     "lenis": "^1.3.32",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "postgres": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "server-only": "^0.0.1",
+    "tailwind-merge": "^3.7.3",
     "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

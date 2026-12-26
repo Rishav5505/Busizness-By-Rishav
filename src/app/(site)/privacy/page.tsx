@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
 import { getSettings } from '@/lib/data';
 
-export const metadata: Metadata = { title: 'Privacy' };
+export const metadata: Metadata = { title: 'Privacy policy', description: 'What this website stores, why, for how long, and how to have it removed.', alternates: { canonical: '/privacy' } };
 export default async function Privacy() {
   const { brand, email } = await getSettings();
-  return <section className="wrap sec prose"><h1 style={{ fontSize: 'clamp(3rem, 8vw, 6rem)' }}>Privacy</h1><h2>What we keep</h2><p>When you send an enquiry, {brand} saves what you typed: your name, mobile number, business and message. We use it to reply to you and to prepare your quote.</p><h2>What we do not do</h2><p>We do not sell your details and we do not run advertising trackers on this website.</p><h2>Limits on repeat messages</h2><p>To stop spam, we keep a scrambled form of your internet address for up to one hour after you send an enquiry.</p><h2>Removing your details</h2><p>Ask us to delete your enquiry and we will. {email ? `Write to ${email}.` : 'Use the enquiry form to reach us.'}</p></section>;
+  return <article className="wrap max-w-[820px]! pt-36 pb-28 sm:pt-52"><h1 className="h-page">Privacy policy</h1><p className="lead mt-6">Last updated 27 December 2026</p><div className="prose mt-12 max-w-none">
+    <h2>What we store</h2><ul><li>Forms: the details you type, such as name, email, phone, company and message.</li><li>Calls: your name, email, time zone, topic and the time you chose.</li><li>Newsletter: your email address and whether you confirmed it.</li></ul>
+    <h2>Why</h2><p>{brand} uses these details to reply to you, prepare a proposal, hold the call you booked or send the articles you asked for. We do not sell them and we do not use them for advertising.</p>
+    <h2>Who can see them</h2><p>Our team, and the companies that host this website, its database and its email. They process the data on our behalf.</p>
+    <h2>Cookies and tracking</h2><p>This website sets no advertising or analytics cookies. One cookie exists for our own staff, and only after they sign in.</p>
+    <h2>Limits against misuse</h2><p>When you send a form, we keep a scrambled form of your internet address for up to one hour. It lets us stop repeated automatic messages.</p>
+    <h2>How long</h2><p>We keep enquiries while we are talking with you and afterwards for as long as our records require. You can ask us to delete yours at any time. Newsletter addresses are removed when you unsubscribe.</p>
+    <h2>Your choices</h2><p>You can ask for a copy of your details, a correction or deletion. {email ? <>Write to <a href={`mailto:${email}`}>{email}</a>.</> : <>Use the <a href="/contact">contact page</a>.</>}</p>
+  </div></article>;
 }

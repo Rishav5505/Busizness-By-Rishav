@@ -1,50 +1,78 @@
 'use server';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { enquiries } from '@/db/schema';
+import { enquiries, meetings, subscribers, type ENQUIRY_TYPES } from '@/db/schema';
 import { allow } from '@/lib/auth';
 import { getSettings } from '@/lib/data';
-import { waLink } from '@/lib/util';
+import { mailIsOn, notifyOwner, sendMail } from '@/lib/mail';
+import { careerSchema, looksLikeBot, meetingSchema, messageSchema, projectSchema, subscribeSchema } from '@/lib/schemas';
+import { isOpenSlot } from '@/lib/slots';
+import { siteUrl, waLink } from '@/lib/util';
 
-const schema = z.object({
-  name: z.string().trim().min(2, 'Enter your name').max(80, 'Keep it under 80 characters'),
-  phone: z.string().trim().transform(s => s.replace(/[\s()-]/g, '')).pipe(z.string().regex(/^\+?\d{10,15}$/, 'Enter a mobile number with at least 10 digits')),
-  business: z.string().trim().min(2, 'Enter your business name and city').max(120, 'Keep it under 120 characters'),
-  need: z.string().trim().max(60).default(''),
-  plan: z.string().trim().max(60).default(''),
-  message: z.string().trim().max(2000, 'Keep it under 2,000 characters').default(''),
-});
+export type FormState = { ok?: boolean; name?: string; whatsapp?: string; when?: string; note?: string; error?: string; errors?: Record<string, string[] | undefined>; values?: Record<string, string> };
+const read = (f: FormData) => Object.fromEntries([...f].filter(([k, v]) => typeof v === 'string' && !k.startsWith('$'))) as Record<string, string>;
+const BUSY = 'You have sent several messages already. Please try again in an hour.', FAILED = 'This was not saved. Please try again in a minute.';
 
-export type EnquiryState = { ok?: boolean; name?: string; whatsapp?: string; error?: string; errors?: Record<string, string[] | undefined>; values?: Record<string, string> };
-
-export async function sendEnquiry(_: EnquiryState, form: FormData): Promise<EnquiryState> {
-  const values = Object.fromEntries([...form].filter(([k, v]) => typeof v === 'string' && !k.startsWith('$'))) as Record<string, string>;
-  if (values.website) return { ok: true, name: values.name }; // hidden field: only bots fill it in
+/** Contact, project and career forms share one path: check, limit, save, then notify. */
+async function save(type: (typeof ENQUIRY_TYPES)[number], schema: typeof messageSchema | typeof projectSchema | typeof careerSchema, form: FormData): Promise<FormState> {
+  const values = read(form);
+  if (looksLikeBot(values)) return { ok: true, name: values.name };
   const got = schema.safeParse(values);
   if (!got.success) return { errors: z.flattenError(got.error).fieldErrors, values };
   try {
-    if (!(await allow('enquiry', 5, 60))) return { error: 'You have sent several messages already. Please try again in an hour.', values };
-    const d = got.data;
-    await (await getDb()).insert(enquiries).values(d);
-    const s = await getSettings();
-    await notify(d, s.brand);
-    const text = `Hello ${s.brand}, I am ${d.name} from ${d.business}. I just sent an enquiry on your website${d.need ? ` about a ${d.need.toLowerCase()} website` : ''}.`;
-    return { ok: true, name: d.name, whatsapp: s.whatsapp ? waLink(s.whatsapp, text) : undefined };
-  } catch (e) {
-    console.error('enquiry failed', e);
-    return { error: 'Your message was not saved. Please try again in a minute.', values };
-  }
+    if (!(await allow('enquiry', 5, 60))) return { error: BUSY, values };
+    const d = got.data, s = await getSettings();
+    await (await getDb()).insert(enquiries).values({ ...d, type });
+    await notifyOwner(`New ${type} from ${d.name}`, { ...d }, d.email);
+    return { ok: true, name: d.name, whatsapp: s.whatsapp && type !== 'career' ? waLink(s.whatsapp, `Hello ${s.brand}, I am ${d.name}. I just wrote to you through your website.`) : undefined };
+  } catch (e) { console.error('enquiry failed', e); return { error: FAILED, values }; }
+}
+export async function sendMessage(_: FormState, f: FormData) { return save('message', messageSchema, f); }
+export async function sendProject(_: FormState, f: FormData) { return save('project', projectSchema, f); }
+export async function sendCareer(_: FormState, f: FormData) { return save('career', careerSchema, f); }
+
+export async function bookCall(_: FormState, form: FormData): Promise<FormState> {
+  const values = read(form);
+  if (looksLikeBot(values)) return { ok: true, name: values.name };
+  const got = meetingSchema.safeParse(values);
+  if (!got.success) return { errors: z.flattenError(got.error).fieldErrors, values };
+  const d = got.data;
+  if (!isOpenSlot(d.startsAt, new Date())) return { errors: { startsAt: ['That time is no longer open. Choose another one.'] }, values };
+  try {
+    if (!(await allow('meeting', 4, 60))) return { error: BUSY, values };
+    const saved = await (await getDb()).insert(meetings).values({ ...d, startsAt: new Date(d.startsAt) }).onConflictDoNothing().returning({ id: meetings.id });
+    if (!saved.length) return { errors: { startsAt: ['Someone just took that time. Choose another one.'] }, values: { ...values, startsAt: '' } };
+    const zone = (() => { try { new Intl.DateTimeFormat('en', { timeZone: d.timezone }); return d.timezone || 'Asia/Kolkata'; } catch { return 'Asia/Kolkata'; } })();
+    const when = (timeZone: string) => new Date(d.startsAt).toLocaleString('en-GB', { timeZone, dateStyle: 'full', timeStyle: 'short' }) + ` (${timeZone.replace('_', ' ')})`, { brand } = await getSettings();
+    await notifyOwner(`Call booked by ${d.name}`, { ...d, India: when('Asia/Kolkata') }, d.email);
+    const sent = await sendMail(d.email, `Your call with ${brand}`, `Hello ${d.name},\n\nYour call is booked for ${when(zone)}.\nWe will reply to this address with the meeting link before the call.\n\n${brand}`);
+    return { ok: true, name: d.name, when: when(zone), note: sent ? 'We have emailed you the details.' : 'We will email you the meeting link before the call.' };
+  } catch (e) { console.error('meeting failed', e); return { error: FAILED, values }; }
 }
 
-/** Optional email. An enquiry is already saved by now, so a mail problem never loses it. */
-async function notify(d: z.infer<typeof schema>, brand: string) {
-  const { RESEND_API_KEY: key, NOTIFY_FROM: from, NOTIFY_TO: to } = process.env;
-  if (!key || !from || !to) return;
+export async function subscribe(_: FormState, form: FormData): Promise<FormState> {
+  const values = read(form);
+  if (looksLikeBot(values)) return { ok: true };
+  const got = subscribeSchema.safeParse(values);
+  if (!got.success) return { errors: z.flattenError(got.error).fieldErrors, values };
   try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST', signal: AbortSignal.timeout(5000), headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, subject: `New enquiry for ${brand}: ${d.business.replace(/[\r\n]/g, ' ')}`, text: Object.entries(d).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n') }),
-    });
-    if (!r.ok) console.error('email failed', r.status);
-  } catch (e) { console.error('email failed', e); }
+    if (!(await allow('subscribe', 5, 60))) return { error: BUSY, values };
+    const db = await getDb(), { email } = got.data, { brand } = await getSettings();
+    await db.insert(subscribers).values({ email }).onConflictDoNothing();
+    const [s] = await db.select().from(subscribers).where(eq(subscribers.email, email));
+    if (!s.confirmed) await sendMail(email, `Confirm your subscription to ${brand}`, `Open this page to confirm that you want our articles by email:\n${siteUrl()}/newsletter?token=${s.token}\n\nIf this was not you, ignore this email.`);
+    // The same answer for old and new addresses, so nobody can test who is on the list
+    return { ok: true, note: mailIsOn() ? 'Check your inbox and confirm your address.' : 'You are on the list.' };
+  } catch (e) { console.error('subscribe failed', e); return { error: FAILED, values }; }
+}
+
+const token = (f: FormData) => z.uuid().safeParse(f.get('token')).data;
+export async function confirmSubscription(_: FormState, f: FormData): Promise<FormState> {
+  const t = token(f), rows = t ? await (await getDb()).update(subscribers).set({ confirmed: true }).where(eq(subscribers.token, t)).returning() : [];
+  return rows.length ? { ok: true, note: 'Your address is confirmed.' } : { error: 'This link does not work any more. Subscribe again to get a new one.' };
+}
+export async function leaveNewsletter(_: FormState, f: FormData): Promise<FormState> {
+  const t = token(f); if (t) await (await getDb()).delete(subscribers).where(eq(subscribers.token, t));
+  return { ok: true, note: 'Your address has been removed.' };
 }

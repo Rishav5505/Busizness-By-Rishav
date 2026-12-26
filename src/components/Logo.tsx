@@ -1,0 +1,2 @@
+/** Four blocks, one of them lifted out and lit */
+export const Logo = ({ className }: { className?: string }) => <svg viewBox="0 0 32 32" className={className} aria-hidden="true"><rect x="2" y="12" width="8.5" height="8.5" rx="2" fill="currentColor" /><rect x="2" y="21.5" width="8.5" height="8.5" rx="2" fill="currentColor" /><rect x="11.5" y="21.5" width="8.5" height="8.5" rx="2" fill="currentColor" /><rect x="17.5" y="3" width="11.5" height="11.5" rx="2.6" fill="#2f5cff" /></svg>;

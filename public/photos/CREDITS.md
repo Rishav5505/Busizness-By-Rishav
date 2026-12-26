@@ -6,7 +6,6 @@ restaurant: samosa 8T9AVksyt7s, dosa 5oF7d_hPJG4, butter bz1UuCW-M68, biryani 0j
 clinic: room e7MJLM5VGjY, care hl6uG9cHW5A, hero RCQnbyQsnUg
 property: society Rcd24CwrEt4, pink jTXnOAteD-s, villa and hero _TPTXZd9mOo, pool mR1CIDduGLc, living 77JACslA8G0, cosy OtXADkUh3-I, dining y8j0gmhtS-4, shop h3mYdW41R1o
 fashion: teal tPNeIz2edEU, charcoal yDDwieV3-Qg, pathani sLRFg-VC2FY, mint hEuVOYuq1l4, lehenga 2DZmm6QKFQE, grey ezW5jSdEoaA, black ZkQeNLD0P8I, fabric udCX1mvNFos, shop KB9XEZaChsw
-main site: vendor S01q1FkB7tI, market KB9XEZaChsw
 
 People in these photos are not customers and do not endorse any shop. Replace the photos with the client's own before a site goes live.
 

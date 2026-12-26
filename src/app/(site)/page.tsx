@@ -1,58 +1,46 @@
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { EnquiryForm } from '@/components/EnquiryForm';
-import { Motion } from '@/components/Motion';
+import { MessageForm } from '@/components/Forms';
+import { Rise } from '@/components/fx';
+import { ServiceField } from '@/components/home/ServiceField';
+import { Showcase } from '@/components/home/Showcase';
+import { Story } from '@/components/home/Story';
 import { Portals } from '@/components/Portals';
-import { Shots } from '@/components/Shots';
-import { Shutter } from '@/components/Shutter';
-import { Turntable } from '@/components/Turntable';
-import { getPlans, getProjects } from '@/lib/data';
-import { inkOn, rupees } from '@/lib/util';
+import { Testimonials } from '@/components/Testimonials';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { FAQ, PROCESS, SOLUTIONS, STACK } from '@/content/site';
+import { getProjects } from '@/lib/data';
+import { ldJson } from '@/lib/util';
 
-const PLACES = [[0, 0, 0], [-27, 4, -170], [27, 4, -170], [-46, 9, -340], [46, 9, -340]];
-const HOW = [['Pick a direction', 'Start from a demo or tell us what you have in mind. You get a fixed price before any work begins.'], ['Send your details', 'Name, logo, photos and price list. Photos from your phone are fine.'], ['Check it live', 'You get a private link and open it on your own phone. Tell us what to change.'], ['Open the shutter', 'We connect your domain, hand over the logins and show you where orders arrive.']];
-const FAQ = [['Do I need to know computers?', 'No. Orders and enquiries reach your phone, and you reply the way you do now.'], ['Is the website mine?', 'Yes. The domain is registered in your name, and you get the code and logins once the final payment is done.'], ['What do I pay every year?', 'Domain and hosting, at their actual cost. We tell you the amount before you say yes.'], ['Can customers pay online?', 'Yes, with the Custom plan. You need an account with a payment gateway in your business name, and the gateway charges its own fee.'], ['Will I come first on Google?', 'Nobody can promise that. We make the site fast, give each page a clear title and help you list your shop on Google Maps, so people nearby can find you.']];
-
+const Thumb = ({ p }: { p?: { image: string } }) => p?.image ? <img src={p.image} alt="" width={400} height={250} loading="lazy" className="aspect-16/10 w-full rounded-xl object-cover object-top opacity-80 transition duration-500 ease-glide group-hover:scale-105 group-hover:opacity-100 max-lg:hidden" /> : <span />;
 export default async function Home() {
-  const [work, plans] = await Promise.all([getProjects(), getPlans()]);
+  const work = await getProjects(), real = work.filter(p => !p.isDemo), ring = work.filter(p => p.image).slice(0, 9).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image }));
   return (<>
-    <section className="hero"><div className="stage">
-      <div className="inside"><div><h2>Come in. Try everything.</h2><p className="lead">Tap a website and use it, the way a customer would.</p></div>
-        <div className="shelf">{work.filter(p => p.image).slice(0, 5).map((p, i) => <Link key={p.id} href={`/work/${p.slug}`} style={{ '--x': PLACES[i][0], '--y': PLACES[i][1], '--z': PLACES[i][2] } as React.CSSProperties}><img src={p.image} alt={`Open ${p.title}, ${p.kind.toLowerCase()}`} width={1920} height={1200} /></Link>)}</div></div>
-      <Shutter>
-        <h1 aria-label="We open your shop online">{'We open your shop online'.split(' ').map((w, i) => <span key={i}>{w}{' '}</span>)}</h1>
-        <div className="low"><p className="lead">Websites, 3D product pages and business software, designed and coded by engineers for Indian businesses.</p><div className="acts"><Link className="btn hot" href="/contact">Get a website</Link><Link className="btn line" href="/work">See the work</Link></div></div>
-        <button className="handle" type="button">Lift the shutter</button>
-      </Shutter>
-    </div></section>
+    <Story />
 
-    <section className="work" id="work" aria-label="Our work"><div className="scroller"><div className="track">
-      <div className="intro"><h2>Walk through the work</h2><p className="lead">Coaching institutes, bike rentals, plant shops, hill trips. Open any of them and look around.</p><Link className="link" href="/work">See everything</Link></div>
-      {work.slice(0, 7).map(p => <article className="panel" key={p.id} style={{ '--c': p.color, '--i': inkOn(p.color) } as React.CSSProperties}>
-        <div className="txt"><h3>{p.title}</h3><p style={{ fontWeight: 600 }}>{p.kind}{p.isDemo ? ', demo' : ''}</p><p>{p.summary}</p><Link className="btn white" href={`/work/${p.slug}`}>Open {p.title}</Link></div><Shots p={p} />
-      </article>)}
-    </div></div></section>
+    {real.length > 0 && <section className="border-y border-line" aria-label="Projects you can open today"><div className="wrap flex flex-wrap items-center gap-x-12 gap-y-1 py-7"><p className="mr-auto text-soft">Projects you can open today</p>{real.slice(0, 5).map(p => <Link key={p.id} href={`/work/${p.slug}`} className="inline-flex min-h-11 items-center text-[1.3rem] font-[560] tracking-[-.03em] text-ink/80 transition-colors hover:text-ink">{p.title}</Link>)}</div></section>}
+
+    <section className="wrap sec"><div className="split mb-14 lg:mb-6"><Rise text="What we build" className="h-lg" /><p className="lead">Six things we do well. Point at one to see its shape.</p></div><ServiceField /></section>
+
+    {ring.length > 2 && <section aria-labelledby="work-h"><div className="wrap split"><h2 id="work-h" className="h-lg">Work you can open and use</h2><div><p className="lead">Turn the ring, then step inside any project.</p><Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">All {work.length} projects<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div><Showcase items={ring} /></section>}
 
     {work.some(p => p.slug === 'oasis') && <Portals />}
 
-    <section className="wrap" style={{ paddingTop: 'clamp(64px, 10vw, 150px)' }}><h2 style={{ maxWidth: '12em' }}>Follow one order through your website</h2>
-      <div className="path"><div className="scene" data-on="0" aria-hidden="true">
-        <div className="card" style={{ '--h': '#0f6b35' } as React.CSSProperties}><header><span>Sabzi Gali</span><span>Basket</span></header><div className="b"><div className="ln"><span>Tomato, 1 kg</span><span>₹38</span></div><div className="ln"><span>Chakki atta, 5 kg</span><span>₹245</span></div><div className="ln"><span>Fresh paneer, 200 g</span><span>₹90</span></div><div className="ln t"><span>Total</span><span>₹373</span></div><div className="fake">Place order</div></div></div>
-        <div className="card" style={{ '--h': '#075e54' } as React.CSSProperties}><header><span>New order</span><span>9:41 am</span></header><div className="b"><div className="msg"><strong>Order SG4182</strong><br />3 items, ₹373, cash on delivery<br />Sector 14, tomorrow 7 am to 10 am</div><div className="reply">Thank you! We will be there by 9.</div></div></div>
-        <div className="card"><header><span>Your admin panel</span><span>Today</span></header><div className="b"><div className="ln"><span>SG4182, Sector 14</span><span className="pill new">New</span></div><div className="ln"><span>SG4179, Palam Vihar</span><span className="pill">Packed</span></div><div className="ln"><span>SG4176, Sector 22</span><span className="pill won">Delivered</span></div><div className="ln t"><span>3 orders</span><span>₹1,284</span></div></div></div>
-      </div>
-        <ol className="steps"><li><h3>A customer orders from home</h3><p className="lead">The site opens fast on an ordinary phone. No app to install and no account to make.</p></li><li><h3>Your phone tells you</h3><p className="lead">The full order arrives as a message, with the address, time and payment choice already filled in.</p></li><li><h3>Nothing gets forgotten</h3><p className="lead">With an admin panel, each order is saved in your database. Mark it packed or delivered, and see what the day brought in.</p></li></ol></div>
-    </section>
+    <section className="wrap sec"><div className="split mb-14"><Rise text="Built around how your industry works" className="h-lg max-w-[13ch]" /><p className="lead">We start from the daily work, not from a template.</p></div>
+      <ul>{SOLUTIONS.map(s => <li key={s.id} className="border-t border-line last:border-b"><Link href={`/solutions#${s.id}`} className="group grid gap-x-12 gap-y-3 py-9 transition-[padding] duration-500 ease-glide lg:grid-cols-[1fr_1fr_200px_auto] lg:items-center lg:hover:pl-6"><h3 className="h-md">{s.title}</h3><p className="text-soft">{s.answer}</p><Thumb p={work.find(p => p.slug === s.projects[0])} /><ArrowUpRight aria-hidden="true" className="size-7 text-soft transition-colors group-hover:text-sky max-lg:hidden" /></Link></li>)}</ul></section>
 
-    {work.some(p => p.slug === 'furniture') && <Turntable />}
+    <section className="bg-coal"><div className="wrap sec"><div className="split mb-16"><Rise text="Proven tools, chosen for the job" className="h-lg max-w-[12ch]" /><div><p className="lead">Nothing exotic where it is not needed, so your next developer can take over.</p><Link href="/technologies" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">Where we used each one<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div>
+      <dl className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{STACK.map(g => <div key={g.group}><dt className="mb-4 text-soft">{g.group}</dt><dd><ul className="grid gap-1.5 text-[1.35rem] leading-snug tracking-[-.02em]">{g.items.map(i => <li key={i.name}>{i.name}</li>)}</ul></dd></div>)}</dl></div></section>
 
-    <section className="plans" id="plans"><div className="wrap sec"><h2>Pay once. Own it.</h2><p className="lead" style={{ margin: '18px 0 clamp(32px, 5vw, 64px)' }}>Clear prices for most shops. Domain and hosting are extra, at actual cost.</p>
-      {plans.map(p => <div className="plan" key={p.id}><div><h3>{p.name}</h3><b>{p.startsAt && <small>from </small>}{rupees(p.price)}</b></div><div><p style={{ fontWeight: 600, marginBottom: 8 }}>{p.blurb}</p><ul>{p.features.map(f => <li key={f}>{f}</li>)}</ul></div><Link className="btn white" href={`/contact?plan=${encodeURIComponent(p.name)}`}>Choose {p.name}</Link></div>)}
-    </div></section>
+    <section className="wrap sec"><Rise text="From first call to launch" className="h-lg max-w-[12ch]" /><div className="mt-16 h-px bg-line"><div data-draw className="h-px bg-blue" /></div>
+      <ol className="grid gap-10 pt-9 sm:grid-cols-2 lg:grid-cols-4">{PROCESS.map(([t, d], i) => <li key={t}><span className="mb-5 grid size-12 place-items-center rounded-full border border-white/30 text-[1.1rem]">{i + 1}</span><h3 className="h-md mb-3">{t}</h3><p className="text-soft">{d}</p></li>)}</ol></section>
 
-    <figure className="band"><img src="/photos/market.jpg" alt="Printed clothes hanging at the front of a market shop" width={1464} height={823} loading="lazy" /></figure>
-    <section className="wrap sec" id="how"><h2>From hello to open</h2><ol className="how"><span className="rule" aria-hidden="true" />{HOW.map(([t, d]) => <li key={t}><h3>{t}</h3><p className="soft">{d}</p></li>)}</ol></section>
-    <section className="wrap ask" style={{ paddingBottom: 'clamp(64px, 10vw, 150px)' }}><h2>Before you ask</h2><div>{FAQ.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
-    <section className="enq" id="start"><div className="wrap sec ask"><div><h2>Tell us about your business</h2><p className="lead" style={{ marginTop: 18 }}>Five short answers. We read them ourselves and call you back.</p></div><EnquiryForm kinds={[...new Set(work.map(p => p.kind))]} plans={plans.map(p => p.name)} /></div></section>
-    <Motion />
+    <Testimonials />
+
+    <section className="wrap sec grid gap-12 lg:grid-cols-[1fr_1.6fr]"><Rise text="Good questions" className="h-lg lg:sticky lg:top-32 lg:self-start" /><Accordion type="single" collapsible defaultValue="0">{FAQ.map(([q, a], i) => <AccordionItem key={q} value={String(i)}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}</Accordion></section>
+
+    <section className="relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_20%_100%,#1f36a8,transparent_72%)]" /><div className="wrap sec relative grid gap-14 lg:grid-cols-[1fr_1.1fr]"><div><Rise text="Tell us what is slowing you down" className="h-lg max-w-[10ch]" /><p className="lead mt-7">Write a few lines, or go straight to a call. We answer every message ourselves.</p><div className="mt-9 flex flex-wrap gap-3"><Button asChild variant="light"><Link href="/contact#call">Book a call</Link></Button><Button asChild variant="line"><Link href="/contact">Full project form</Link></Button></div></div><div className="glass rounded-3xl p-6 sm:p-10"><MessageForm /></div></div></section>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) }} />
   </>);
 }

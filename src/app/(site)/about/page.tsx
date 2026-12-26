@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Ask, PageHead } from '@/components/blocks';
+import { Rise } from '@/components/fx';
+import { VALUES } from '@/content/site';
 import { getSettings } from '@/lib/data';
 
-export const metadata: Metadata = { title: 'About', description: 'Who we are and how we work.' };
-const RULES = [['The phone comes first', 'Most of your customers will never open the site on a computer. We design the small screen first and stretch it later.'], ['Fixed price, in writing', 'You know what you pay and what you get before we start.'], ['You hold the keys', 'Domain, code and logins are handed over to you. You can leave whenever you like.'], ['No promises we cannot keep', 'We will not sell you the first place on Google. We will build a site that is fast, clear and easy to find.']];
+export const metadata: Metadata = { title: 'About us', description: 'A small engineering team that builds AI, software and interactive 3D for growing companies.', alternates: { canonical: '/about' } };
 export default async function About() {
   const { brand } = await getSettings();
   return (<>
-    <section className="top"><div className="wrap"><h1>Software engineers for the shop on the corner</h1><p className="lead">{brand} designs, codes and hosts websites and software for businesses people walk past every day: the coaching centre, the bike rental, the clinic upstairs.</p></div></section>
-    <figure className="band"><img src="/photos/vendor.jpg" alt="A vegetable seller sitting beside his scale and cash box" width={1464} height={823} /></figure>
-    <section className="wrap sec facts"><h2>How we work</h2><ul>{RULES.map(([t, d]) => <li key={t} style={{ paddingBlock: 20 }}><h3>{t}</h3><p className="soft">{d}</p></li>)}</ul></section>
-    <section className="enq"><div className="wrap sec"><h2 style={{ marginBottom: 28 }}>Have a project in mind?</h2><Link className="btn" href="/contact">Get a website</Link></div></section>
+    <PageHead title="Engineers who design" text={`${brand} is a small team in India. We build AI, software and interactive 3D for startups and growing companies, at home and abroad.`} shape="core" />
+    <section className="wrap sec grid gap-x-[6vw] gap-y-10 lg:grid-cols-[1fr_1.4fr]"><Rise text="Why we work this way" className="h-lg max-w-[9ch]" /><div className="grid gap-7 text-[clamp(1.2rem,1.9vw,1.65rem)] leading-snug tracking-[-.015em]"><p>Good software often fails for a simple reason: the people who design it, the people who code it and the people who use it never meet.</p><p className="text-soft">Here, whoever talks to you also builds the product. We learn how your day works, show something you can click early, and change it while changes are still cheap.</p><p className="text-soft">Our work so far covers a coaching institute with four kinds of users, a bike rental service, a plant shop with a 3D studio and a travel company in the Himalayas. You can open all of them from the work page.</p></div></section>
+    <section className="bg-coal"><div className="wrap sec"><Rise text="Four promises" className="h-lg mb-14" /><dl className="grid sm:grid-cols-2 sm:gap-x-[6vw]">{VALUES.map(([t, d]) => <div key={t} className="border-t border-line py-9"><dt className="h-md">{t}</dt><dd className="mt-3 max-w-[46ch] text-soft">{d}</dd></div>)}</dl></div></section>
+    <Ask title="Shall we meet?" />
   </>);
 }

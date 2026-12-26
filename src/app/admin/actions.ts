@@ -4,7 +4,7 @@ import { updateTag, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { admins, enquiries, media, plans, projects, settings, STATUSES } from '@/db/schema';
+import { admins, enquiries, media, meetings, posts, projects, settings, STATUSES, subscribers } from '@/db/schema';
 import { allow, endSession, requireAdmin, startSession } from '@/lib/auth';
 import { SETTING_KEYS } from '@/lib/data';
 import { checkPassword, hashPassword } from '@/lib/password';
@@ -43,7 +43,7 @@ export async function deleteEnquiry(f: FormData) {
 /* ---- Projects ---- */
 const link = z.string().max(500).refine(s => !s || /^https?:\/\/[^\s]+$/.test(s) || /^\/(?!\/)[\w./-]+$/.test(s), 'Links must start with https://');
 const projectSchema = z.object({
-  title: z.string().min(2, 'Enter a title').max(80), kind: z.string().min(2, 'Enter the type of business').max(60), summary: z.string().max(400, 'Keep the summary under 400 characters'),
+  title: z.string().min(2, 'Enter a title').max(80), kind: z.string().min(2, 'Enter the type of business').max(60), summary: z.string().max(400, 'Keep the summary under 400 characters'), challenge: z.string().max(1200), approach: z.string().max(1200),
   color: z.string().regex(/^#[0-9a-f]{6}$/i, 'Pick a colour'), liveUrl: link, repoUrl: link, sort: z.coerce.number().int().min(0).max(9999),
 });
 
@@ -67,12 +67,12 @@ async function freeSlug(title: string) {
 
 export async function saveProject(_: State, f: FormData): Promise<State> {
   await requireAdmin();
-  const got = projectSchema.safeParse(Object.fromEntries(['title', 'kind', 'summary', 'color', 'liveUrl', 'repoUrl', 'sort'].map(k => [k, str(f, k)])));
+  const got = projectSchema.safeParse(Object.fromEntries(['title', 'kind', 'summary', 'challenge', 'approach', 'color', 'liveUrl', 'repoUrl', 'sort'].map(k => [k, str(f, k)])));
   if (!got.success) return { error: got.error.issues[0].message };
   const db = await getDb(), pid = Number(f.get('id')) || 0;
   try {
     const image = await upload(f, 'image'), phoneImage = await upload(f, 'phoneImage');
-    const row = { ...got.data, features: lines(str(f, 'features')), published: f.get('published') === 'on', isDemo: f.get('isDemo') === 'on', ...(image && { image }), ...(phoneImage && { phoneImage }) };
+    const row = { ...got.data, features: lines(str(f, 'features')), stack: lines(str(f, 'stack')), published: f.get('published') === 'on', isDemo: f.get('isDemo') === 'on', ...(image && { image }), ...(phoneImage && { phoneImage }) };
     if (pid) {
       const [old] = await db.select().from(projects).where(eq(projects.id, pid));
       if (!old) return { error: 'This project no longer exists' };
@@ -99,7 +99,7 @@ export async function findRepos(_: RepoState, f: FormData): Promise<RepoState> {
   const user = str(f, 'user').replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\/.*$/, '');
   if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(user)) return { error: 'Enter a GitHub username, such as octocat' };
   try {
-    const r = await fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=updated`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'nukkad-web' }, signal: AbortSignal.timeout(8000), cache: 'no-store' });
+    const r = await fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=updated`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'business-website' }, signal: AbortSignal.timeout(8000), cache: 'no-store' });
     if (r.status === 404) return { error: `GitHub has no user called ${user}` };
     if (!r.ok) return { error: 'GitHub is not answering right now. Try again in a few minutes.' };
     const list = (await r.json()) as { fork: boolean; name: string; description: string | null; html_url: string; homepage: string | null; language: string | null }[];
@@ -113,20 +113,45 @@ export async function importRepo(f: FormData) {
   redirect(`/admin/projects/${p.id}`); // stays hidden until you add a screenshot and publish it
 }
 
-/* ---- Plans and settings ---- */
-export async function savePlan(_: State, f: FormData): Promise<State> {
+/* ---- Meetings and newsletter ---- */
+export async function cancelMeeting(f: FormData) {
   await requireAdmin();
-  const got = z.object({ name: z.string().min(2, 'Enter a plan name').max(40), price: z.coerce.number('Enter a price').int('Use a whole number').min(0).max(1e8), blurb: z.string().max(120) }).safeParse({ name: str(f, 'name'), price: str(f, 'price').replace(/[₹,\s]/g, ''), blurb: str(f, 'blurb') });
-  if (!got.success) return { error: got.error.issues[0].message };
-  await (await getDb()).update(plans).set({ ...got.data, startsAt: f.get('startsAt') === 'on', features: lines(str(f, 'features')) }).where(eq(plans.id, id(f)));
-  updateTag('plans'); revalidatePath('/admin/settings');
-  return { saved: true };
+  await (await getDb()).update(meetings).set({ cancelled: true }).where(eq(meetings.id, id(f)));
+  revalidatePath('/admin/meetings');
 }
+export async function removeSubscriber(f: FormData) {
+  await requireAdmin();
+  await (await getDb()).delete(subscribers).where(eq(subscribers.id, id(f)));
+  revalidatePath('/admin/newsletter');
+}
+
+/* ---- Blog ---- */
+const postSchema = z.object({ title: z.string().min(5, 'Enter a title of at least 5 characters').max(140), slug: z.string().max(80), topic: z.string().max(40), excerpt: z.string().max(300, 'Keep the summary under 300 characters'), body: z.string().min(20, 'Write the article first').max(60000) });
+export async function savePost(_: State, f: FormData): Promise<State> {
+  await requireAdmin();
+  const got = postSchema.safeParse(Object.fromEntries(['title', 'slug', 'topic', 'excerpt', 'body'].map(k => [k, str(f, k)])));
+  if (!got.success) return { error: got.error.issues[0].message };
+  const db = await getDb(), pid = Number(f.get('id')) || 0, slug = slugify(got.data.slug || got.data.title), published = f.get('published') === 'on';
+  const [same] = await db.select({ id: posts.id }).from(posts).where(eq(posts.slug, slug));
+  if (same && same.id !== pid) return { error: 'Another article already uses this address. Change the address.' };
+  const day = str(f, 'date'), publishedAt = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T00:00:00+05:30`) : new Date();
+  if (pid) await db.update(posts).set({ ...got.data, slug, published, publishedAt, updatedAt: new Date() }).where(eq(posts.id, pid));
+  else await db.insert(posts).values({ ...got.data, slug, published, publishedAt });
+  updateTag('posts'); redirect('/admin/blog');
+}
+export async function deletePost(f: FormData) {
+  await requireAdmin();
+  await (await getDb()).delete(posts).where(eq(posts.id, id(f)));
+  updateTag('posts'); redirect('/admin/blog');
+}
+
+/* ---- Settings ---- */
 export async function saveSettings(_: State, f: FormData): Promise<State> {
   await requireAdmin();
   const db = await getDb(), wa = str(f, 'whatsapp').replace(/\D/g, ''), mail = str(f, 'email');
   if (wa && (wa.length < 10 || wa.length > 15)) return { error: 'The WhatsApp number needs at least 10 digits' };
   if (mail && !z.email().safeParse(mail).success) return { error: 'Check the email address' };
+  for (const k of ['booking', 'linkedin', 'github', 'instagram']) if (str(f, k) && !/^https:\/\/[^\s]+$/.test(str(f, k))) return { error: 'Links must start with https://' };
   for (const key of SETTING_KEYS) { const value = str(f, key).slice(0, 200); await db.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } }); }
   updateTag('settings'); revalidatePath('/admin/settings');
   return { saved: true };

@@ -1,0 +1,38 @@
+'use client';
+import dynamic from 'next/dynamic';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { ShapeName } from './shapes';
+
+const Blocks = dynamic(() => import('./Blocks'), { ssr: false });
+type Tier = 'off' | 'low' | 'high';
+
+let known: Tier | null = null; // shared by every scene, so one slow scene teaches the rest
+/** Decides once what this device can handle. Add ?3d=on to the address to force the full version. */
+const forced = () => new URLSearchParams(location.search).get('3d') === 'on';
+function tier(): Tier {
+  if (forced()) return 'high'; if (known) return known;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 1) return 'off';
+  try { if (!document.createElement('canvas').getContext('webgl2')) return 'off'; } catch { return 'off'; }
+  return innerWidth < 760 || (nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4 ? 'low' : 'high';
+}
+
+/** A still picture first. The 3D scene loads when it is near, fades in, and pauses when it is out of sight. */
+export function Scene({ shape, progress, offset, dust, className = '', poster }: { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
+  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier>('off'), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false);
+  useEffect(() => {
+    const el = box.current!; let seen = false;
+    const sync = () => setLive(seen && !document.hidden);
+    /* Mount when the scene is close, and unmount when it is far away, so a long page never holds more than a few scenes */
+    const load = new IntersectionObserver(([e]) => { if (!e.isIntersecting) { setNear(false); setReady(false); return; } const start = () => { setT(tier()); setCalm(matchMedia('(prefers-reduced-motion: reduce)').matches); setNear(true); }; if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 }); else setTimeout(start, 200); }, { rootMargin: '500px 0px' });
+    const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
+    load.observe(el); view.observe(el); document.addEventListener('visibilitychange', sync);
+    return () => { load.disconnect(); view.disconnect(); document.removeEventListener('visibilitychange', sync); };
+  }, []);
+  return (
+    <div ref={box} className={`scene ${ready ? 'scene-on' : ''} ${className}`} aria-hidden="true">
+      <img src={`/3d/${poster ?? shape}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />
+      {near && t !== 'off' && <Blocks key={t} shape={shape} progress={progress} offset={offset} dust={dust} low={t === 'low'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : 'off'; setT(known); if (known === 'off') setReady(false); }} />}
+    </div>
+  );
+}

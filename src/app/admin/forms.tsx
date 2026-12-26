@@ -1,9 +1,9 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import type { Plan, Project } from '@/db/schema';
+import type { Post, Project } from '@/db/schema';
 import type { Settings } from '@/lib/data';
-import { deleteProject, findRepos, importRepo, login, savePlan, saveProject, saveSettings, type RepoState, type State } from './actions';
+import { deletePost, deleteProject, findRepos, importRepo, login, savePost, saveProject, saveSettings, type RepoState, type State } from './actions';
 
 export function Submit({ children }: { children: React.ReactNode }) { const { pending } = useFormStatus(); return <button className="btn" disabled={pending}>{pending ? 'Working' : children}</button>; }
 /** Asks once more before deleting */
@@ -25,7 +25,7 @@ export function LoginForm() {
 }
 
 export function ProjectForm({ p }: { p?: Project }) {
-  const [v, set] = useState({ title: p?.title ?? '', kind: p?.kind ?? '', summary: p?.summary ?? '', features: p?.features.join('\n') ?? '', color: p?.color ?? '#1438d4', liveUrl: p?.liveUrl ?? '', repoUrl: p?.repoUrl ?? '', sort: String(p?.sort ?? 5) });
+  const [v, set] = useState({ title: p?.title ?? '', kind: p?.kind ?? '', summary: p?.summary ?? '', features: p?.features.join('\n') ?? '', challenge: p?.challenge ?? '', approach: p?.approach ?? '', stack: p?.stack.join('\n') ?? '', color: p?.color ?? '#3d6bff', liveUrl: p?.liveUrl ?? '', repoUrl: p?.repoUrl ?? '', sort: String(p?.sort ?? 5) });
   const [on, setOn] = useState({ published: p?.published ?? true, isDemo: p?.isDemo ?? false });
   const { s, form } = useKept(saveProject);
   const b = (k: keyof typeof v) => ({ id: k, name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set({ ...v, [k]: e.target.value }) });
@@ -34,6 +34,7 @@ export function ProjectForm({ p }: { p?: Project }) {
     <form {...form} className="item"><input type="hidden" name="id" value={p?.id ?? ''} />
       <div className="two"><F label="Title" {...b('title')} required /><F label="Type of business" {...b('kind')} placeholder="Restaurant" required /></div>
       <div className="f"><label htmlFor="summary">Summary</label><textarea rows={2} {...b('summary')} /></div><div className="f"><label htmlFor="features">What it does, one per line</label><textarea rows={5} {...b('features')} /></div>
+      <div className="two"><div className="f"><label htmlFor="challenge">Case study: the problem</label><textarea rows={5} {...b('challenge')} /></div><div className="f"><label htmlFor="approach">Case study: what you built</label><textarea rows={5} {...b('approach')} /></div></div><div className="f"><label htmlFor="stack">Technologies, one per line</label><textarea rows={4} {...b('stack')} /></div>
       <div className="two"><F label="Website link" {...b('liveUrl')} placeholder="https://" /><F label="GitHub link (optional)" {...b('repoUrl')} placeholder="https://github.com/" /></div>
       <div className="two"><div className="f"><label htmlFor="image">Computer screenshot, 16:10</label>{p?.image && <img src={p.image} alt="Current" width={180} />}<input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" /></div><div className="f"><label htmlFor="phoneImage">Phone screenshot, 1:2</label>{p?.phoneImage && <img src={p.phoneImage} alt="Current" width={60} />}<input id="phoneImage" name="phoneImage" type="file" accept="image/jpeg,image/png,image/webp" /></div></div>
       <div className="two"><div className="f"><label htmlFor="color">Background colour</label><input type="color" {...b('color')} /></div><F label="Position (small numbers come first)" {...b('sort')} inputMode="numeric" /></div>
@@ -52,14 +53,23 @@ export function GithubImport({ have }: { have: string[] }) {
   </section>);
 }
 
-export function PlanForm({ p }: { p: Plan }) {
-  const { s, form } = useKept(savePlan), [v, set] = useState({ name: p.name, price: String(p.price), blurb: p.blurb, features: p.features.join('\n') }), [from, setFrom] = useState(p.startsAt);
-  const b = (k: keyof typeof v) => ({ id: k + p.id, name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set({ ...v, [k]: e.target.value }) });
-  return <form {...form} className="item"><input type="hidden" name="id" value={p.id} /><F label="Name" {...b('name')} /><F label="Price in rupees" {...b('price')} inputMode="numeric" /><label className="check"><input type="checkbox" name="startsAt" checked={from} onChange={e => setFrom(e.target.checked)} />Show “from” before the price</label><F label="Who it is for" {...b('blurb')} /><div className="f"><label htmlFor={`features${p.id}`}>Included, one per line</label><textarea rows={6} {...b('features')} /></div><Note s={s} /><Submit>Save plan</Submit></form>;
+export function PostForm({ p }: { p?: Post }) {
+  const { s, form } = useKept(savePost), [on, setOn] = useState(p?.published ?? false);
+  const [v, set] = useState({ title: p?.title ?? '', slug: p?.slug ?? '', topic: p?.topic ?? '', excerpt: p?.excerpt ?? '', body: p?.body ?? '', date: (p?.publishedAt ?? new Date()).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) });
+  const b = (k: keyof typeof v) => ({ id: k, name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set({ ...v, [k]: e.target.value }) });
+  return (<>
+    <h1 style={{ marginBottom: 20 }}>{p ? 'Edit article' : 'New article'}</h1>
+    <form {...form} className="item"><input type="hidden" name="id" value={p?.id ?? ''} /><F label="Title" {...b('title')} required />
+      <div className="two"><F label="Address (empty: made from the title)" {...b('slug')} /><F label="Topic" {...b('topic')} /><F label="Date" type="date" {...b('date')} /></div>
+      <div className="f"><label htmlFor="excerpt">Summary</label><textarea rows={2} {...b('excerpt')} /></div>
+      <div className="f"><label htmlFor="body">Article</label><p className="soft">Markdown: ## for a heading, - for a list, **bold**, [text](https://link).</p><textarea rows={22} {...b('body')} /></div>
+      <label className="check"><input type="checkbox" name="published" checked={on} onChange={e => setOn(e.target.checked)} />Show on the website</label><Note s={s} /><Submit>Save article</Submit></form>
+    {p && <form action={deletePost}><input type="hidden" name="id" value={p.id} /><Confirm>Delete article</Confirm></form>}
+  </>);
 }
 
 export function SettingsForm({ s: start }: { s: Settings }) {
   const { s, form } = useKept(saveSettings), [v, set] = useState(start);
   const b = (k: keyof Settings) => ({ id: k, name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ ...v, [k]: e.target.value }) });
-  return <form {...form} className="item"><div className="two"><F label="Business name" {...b('brand')} /><F label="WhatsApp number" {...b('whatsapp')} inputMode="tel" /><F label="Phone number shown on the site" {...b('phone')} inputMode="tel" /><F label="Email" {...b('email')} type="email" /></div><F label="Address (optional)" {...b('address')} /><p className="soft">Anything you leave empty is not shown on the website.</p><Note s={s} /><Submit>Save details</Submit></form>;
+  return <form {...form} className="item"><div className="two"><F label="Business name" {...b('brand')} /><F label="WhatsApp number" {...b('whatsapp')} inputMode="tel" /><F label="Phone number shown on the site" {...b('phone')} inputMode="tel" /><F label="Email" {...b('email')} type="email" /></div><F label="Address (optional)" {...b('address')} /><F label="Your own booking link, such as cal.com (optional)" {...b('booking')} /><p className="soft">With a link here, visitors book there. Without one, they use the calendar built into this site.</p><div className="two"><F label="LinkedIn link" {...b('linkedin')} /><F label="GitHub link" {...b('github')} /><F label="Instagram link" {...b('instagram')} /></div><p className="soft">Anything you leave empty is not shown on the website.</p><Note s={s} /><Submit>Save details</Submit></form>;
 }

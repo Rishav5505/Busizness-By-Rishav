@@ -1,18 +1,16 @@
-# Nukkad Web
+# Business website
 
-A business website for selling web and software projects, with 3D animation, live demos, an enquiry form, a database and an admin panel.
+A dark, 3D-led website for an AI and software company, with a lead pipeline behind it: project enquiries, call booking, newsletter, blog and an admin panel.
 
-**Built with:** Next.js 16, React 19, TypeScript, PostgreSQL (Drizzle ORM), GSAP, WebGL and three.js.
+**Built with:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Three.js, React Three Fiber, Drei, GSAP ScrollTrigger, Motion, Lenis, Lucide, Zod, PostgreSQL and Drizzle ORM.
 
-## Features
+## What is inside
 
-- Animated WebGL shutter that lifts as you scroll
-- Project showcase with links to live websites
-- Interactive view of four software portals: student, parent, teacher and admin
-- 3D sofa that visitors can turn and change the fabric of
-- Seven demo websites, two of them in 3D
-- Enquiry form with validation and rate limiting
-- Admin panel for enquiries, projects, prices and contact details
+- **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
+- **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer.
+- **Leads:** message, project and job application forms, a call calendar in the visitor's time zone, newsletter with confirmation, WhatsApp link, email alerts
+- **Admin panel** at `/admin`: enquiries, calls, blog, projects (with GitHub import), newsletter, settings
+- **Seven demo websites** in `public/demos`, two of them in 3D
 
 ## Run it locally
 
@@ -29,16 +27,23 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 10 characters) in `.env`. Leave
 npm run dev
 ```
 
-- Website: http://localhost:3000
-- Admin panel: http://localhost:3000/admin
+Website: http://localhost:3000. Admin panel: http://localhost:3000/admin
+
+## Before you launch
+
+1. In `/admin/settings`, set the business name (the default is a working name), email, WhatsApp and social links.
+2. In `src/content/site.ts`, check services, process, questions, budgets and call hours (call hours are in `src/lib/slots.ts`).
+3. Add real client quotes to `TESTIMONIALS` in the same file. Until then the home page shows a marked placeholder.
+4. Case studies show a marked placeholder for results. Replace it in `src/app/(site)/work/[slug]/page.tsx` once you have approved numbers.
+5. Have the privacy policy and terms checked for your country.
 
 ## Deploy to Vercel with Neon
 
 1. Create a project on [neon.tech](https://neon.tech) and copy the **pooled** connection string.
 2. Import this repository at [vercel.com/new](https://vercel.com/new).
-3. Add these environment variables: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SITE_URL` (for example `https://yourdomain.com`).
-4. Deploy. The build creates the tables, the starting content and the first admin.
-5. Open `/admin/settings` and fill in the business name, WhatsApp number, phone and email.
+3. Add `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SITE_URL` (for example `https://yourdomain.com`).
+4. Optional: `RESEND_API_KEY`, `NOTIFY_FROM` and `NOTIFY_TO` for email.
+5. Deploy. The build creates the tables, the starting content and the first admin.
 
 Vercel's Hobby plan is for personal use only. For a business, use the Pro plan or your own server.
 
@@ -49,26 +54,44 @@ cp .env.example .env      # fill in the admin details, SITE_URL and DB_PASSWORD
 docker compose up -d --build
 ```
 
-Put Nginx or Caddy with HTTPS in front of port 3000. The admin login works only over HTTPS or on localhost.
+Put Nginx or Caddy with HTTPS in front of port 3000, and let it set `X-Real-IP`, which the rate limits use. The admin login works only over HTTPS or on localhost.
 
-## Reset the admin password
+## Checks
 
-Set a new `ADMIN_PASSWORD` in `.env`, then run `npm run admin`.
+```bash
+npm run lint
+npm run typecheck
+npm test                  # unit tests
+npm run build && npm start
+npm run test:site         # browser tests against the running site, on a test database
+```
+
+The browser tests need `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and Chrome (`npx playwright install chromium`, or set `CHROME_PATH`).
+
+## How the 3D stays light
+
+- A still picture shows first. The scene loads when it is near and is removed when it is far away.
+- Rendering stops when the scene is off screen or the tab is hidden.
+- Small devices get fewer blocks. If frames are slow, the site switches to the light version, then to the picture.
+- People who prefer reduced motion get a still scene.
+- Add `?3d=on` to an address to force the full version for testing.
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
+| `src/content/site.ts` | Text of services, solutions, technologies, process and questions |
 | `src/app/(site)` | Public pages |
 | `src/app/admin` | Admin panel |
-| `src/app/actions.ts`, `src/app/admin/actions.ts` | Backend logic |
-| `src/db` | Database tables and starting content |
-| `src/components` | Shutter, portals, 3D sofa and form |
-| `src/three/stage.ts` | 3D engine. Run `npm run build:3d` after changing it |
-| `public/demos` | Demo websites |
+| `src/app/actions.ts` | Forms, booking and newsletter on the server |
+| `src/lib/schemas.ts`, `src/lib/slots.ts` | Validation and call times |
+| `src/db`, `drizzle` | Tables, starting content and migrations |
+| `src/components/three` | The block engine and its shapes |
+| `src/three` | Project ring and 3D product viewer. Run `npm run build:3d` after changing `stage.ts` |
 
 ## Notes
 
 - Never commit `.env`.
+- Reset an admin password: set a new `ADMIN_PASSWORD` in `.env`, then run `npm run admin`.
 - Photo and 3D model credits are in `public/photos/CREDITS.md`. Keep the credit line in the footer of the 3D demos.
-- The demo websites are samples. Orders placed in them are not sent anywhere.
+- `npm audit` reports a moderate issue in `drizzle-kit`, a development tool that is not part of the running site.

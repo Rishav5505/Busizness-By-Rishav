@@ -1,0 +1,97 @@
+'use client';
+import { Environment, Lightformer } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, PointLight, Quaternion, ShaderMaterial, Vector3 } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { shape, STRIDE, type ShapeName } from './shapes';
+
+export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; onReady?: () => void; onSlow?: () => void };
+const BLUE = new Color('#1f4dff'), VIOLET = new Color('#6a35ff');
+
+function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onSlow }: BlocksProps) {
+  const n = low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl } = useThree();
+  const mesh = useMemo(() => {
+    const g = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, .09), glow = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage), tint = new InstancedBufferAttribute(new Float32Array(n * 3), 3), c = new Color();
+    for (let i = 0; i < n; i++) { c.copy(BLUE).lerp(VIOLET, (i * 0.618) % 1); tint.setXYZ(i, c.r, c.g, c.b); }
+    g.setAttribute('aGlow', glow); g.setAttribute('aTint', tint);
+    const m = new MeshStandardMaterial({ color: '#7d869c', metalness: .96, roughness: .27, envMapIntensity: 1.15 });
+    m.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow;attribute vec3 aTint;varying vec3 vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=aTint*aGlow;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vGlow*1.55;');
+    };
+    const x = new InstancedMesh(g, m, n); x.frustumCulled = false; x.instanceMatrix.setUsage(DynamicDrawUsage); return x;
+  }, [n, low]);
+  useEffect(() => () => { mesh.geometry.dispose(); (mesh.material as MeshStandardMaterial).dispose(); mesh.dispose(); }, [mesh]);
+
+  /* Where the blocks are, where they came from and where they are going */
+  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  useEffect(() => { const r = run.current, next = shape(name, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; }, [name, n, calm]);
+  useEffect(() => {
+    if (calm) return;
+    const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.hover = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
+    addEventListener('pointermove', move, { passive: true }); return () => removeEventListener('pointermove', move);
+  }, [gl, calm]);
+
+  useFrame((state, raw) => {
+    const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1);
+    const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+    const flat = name === 'screen' || name === 'phone', wide = size.width / size.height, fit = Math.max(1, 1.02 / wide), p = r.p;
+
+    /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
+    camera.position.set(Math.sin(p * 2.4) * 1.5 * (1 - p), .5 + Math.sin(p * Math.PI) * 1.1 - r.py * .15, (7.3 + Math.sin(p * Math.PI) * 1.2) * fit); camera.lookAt(0, 0, 0);
+    const turn = flat ? -.42 + r.px * .22 + Math.sin(time * .4) * .06 : .62 + time * .1 + r.px * .3, tilt = flat ? -.05 - r.py * .1 : .34 - r.py * .16;
+    g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.position.set(offset[0] * (wide > 1 ? 1 : 0), offset[1], 0);
+
+    /* Blocks near the pointer move out of its way */
+    r.w.set(r.px * 2.5 * wide - g.position.x, r.py * 2.5 - g.position.y, .9).applyQuaternion(r.inv.copy(g.quaternion).invert());
+    const glow = mesh.geometry.getAttribute('aGlow') as InstancedBufferAttribute, { from, to, now } = r;
+    for (let i = 0; i < n; i++) {
+      const o = i * STRIDE, lag = ((i * 7919) % 997) / 997 * .45, k = Math.max(0, Math.min(1, (r.t - lag) / .55)), e = k * k * k * (k * (k * 6 - 15) + 10), arc = Math.sin(e * Math.PI) * .55;
+      for (let j = 0; j < STRIDE; j++) now[o + j] = from[o + j] + (to[o + j] - from[o + j]) * e;
+      const bob = calm ? 0 : Math.sin(time * .9 + i * 1.7) * .012 * (name === 'cloud' ? 5 : 1); let x = now[o] * (1 + arc), y = now[o + 1] * (1 + arc) + bob, z = now[o + 2] * (1 + arc);
+      const dx = x - r.w.x, dy = y - r.w.y, dz = z - r.w.z, d2 = dx * dx + dy * dy + dz * dz, near = !r.hover ? 0 : Math.max(0, 1 - d2 / .85);
+      if (near > 0) { const f = near * near * .42 / Math.sqrt(d2 + .02); x += dx * f; y += dy * f; z += dz * f; }
+      r.v.set(x, y, z); r.s.set(now[o + 3] || 1e-4, now[o + 4] || 1e-4, now[o + 5] || 1e-4); const spin = arc * 2.4 + near * .5; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
+      mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35);
+    }
+    mesh.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
+    if (lamp.current) lamp.current.intensity += ((name === 'core' ? 22 : name === 'network' ? 8 : 0) - lamp.current.intensity) * ease;
+    if (++r.frames === 3) onReady?.();
+    /* Under about 20 frames a second for half a second: tell the page, so it can use a lighter version */
+    if (r.frames > 4 && !calm) { r.late = raw > .05 && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 12) onSlow?.(); }
+  });
+  return <group ref={group}><primitive object={mesh} /><pointLight ref={lamp} color="#4a6dff" intensity={26} distance={5} decay={2} /></group>;
+}
+
+/** Fine dust that drifts and catches the light */
+function Dust({ count, calm }: { count: number; calm?: boolean }) {
+  const [geo, mat] = useMemo(() => {
+    const g = new BufferGeometry(), p = new Float32Array(count * 3), s = new Float32Array(count); let a = 11; const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < count; i++) { p.set([(r() - .5) * 15, (r() - .5) * 9, (r() - .5) * 9 - 1], i * 3); s[i] = r(); }
+    g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('s', new BufferAttribute(s, 1));
+    return [g, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { t: { value: 0 }, d: { value: 1 } },
+      vertexShader: 'attribute float s;uniform float t,d;varying float a;void main(){vec3 p=position;p.y+=sin(t*.12+s*40.)*.5;p.x+=cos(t*.1+s*70.)*.5;vec4 m=modelViewMatrix*vec4(p,1.);a=(.25+.75*fract(s*7.))*(.6+.4*sin(t*.7+s*90.));gl_PointSize=(1.2+s*2.6)*d*8./-m.z;gl_Position=projectionMatrix*m;}',
+      fragmentShader: 'varying float a;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(.55,.66,1.,smoothstep(.5,.0,r)*a*.5);}' })];
+  }, [count]);
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
+  useFrame(({ clock, viewport }) => { mat.uniforms.t.value = calm ? 0 : clock.elapsedTime; mat.uniforms.d.value = viewport.dpr; });
+  return <points geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+export default function Blocks({ live, ...p }: BlocksProps & { live: boolean }) {
+  return (
+    <Canvas frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.low ? 1.5 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.low, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
+      <Field {...p} />
+      {p.dust && <Dust count={p.low ? 220 : 620} calm={p.calm} />}
+      <directionalLight position={[3, 5, 4]} intensity={1.1} color="#dfe6ff" />
+      {/* Studio lights drawn in code, so no light map has to be downloaded */}
+      <Environment resolution={p.low ? 64 : 128} frames={1}>
+        <Lightformer form="rect" intensity={3.2} color="#ffffff" position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[9, 2.2, 1]} />
+        <Lightformer form="rect" intensity={5} color="#2f5cff" position={[-6, .5, 1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} />
+        <Lightformer form="rect" intensity={3.4} color="#7a4dff" position={[6, -1, 0]} rotation-y={-Math.PI / 2} scale={[6, 1.6, 1]} />
+        <Lightformer form="rect" intensity={2.5} color="#cfd9ff" position={[2, 1, 7]} rotation-y={Math.PI} scale={[2, 5, 1]} />
+      </Environment>
+    </Canvas>
+  );
+}
