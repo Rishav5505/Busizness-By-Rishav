@@ -62,3 +62,8 @@ test('menu, demo and search files', async ({ browser, request }) => {
   expect(await (await request.get('/sitemap.xml')).text()).toContain('/blog/before-you-build'); expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /admin'); expect(await (await request.get('/api/health')).json()).toEqual({ ok: true });
   const h = (await request.get('/')).headers(); for (const k of ['content-security-policy', 'strict-transport-security', 'x-content-type-options']) expect(h[k], k).toBeTruthy();
 });
+test('without 3D support the picture stays and the page works', async ({ playwright, baseURL }) => {
+  const b = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--disable-3d-apis'] }), p = await b.newPage(), bad: string[] = []; p.on('pageerror', e => bad.push(e.message));
+  for (const u of ['/', '/?3d=on', '/services?3d=on']) { await p.goto(baseURL + u); await p.waitForTimeout(3500); await expect(p.locator('h1')).toBeVisible(); await expect(p.locator('.scene > img').first()).toHaveCSS('opacity', '1'); }
+  expect(bad).toEqual([]); await b.close();
+});
