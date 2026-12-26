@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rangrez Vastra</title>
+<meta name="description" content="Sarees, kurtas and lehengas. Cash on delivery.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--ink:#1a1c33;--soft:#565a75;--line:#d9dbe6;--tint:#eef0f8;--main:#232a63;--hot:#b0203a;--r:2px;--chip:2px;--head:'Rozha One',Georgia,serif;--text:Hind,system-ui,sans-serif;--fieldline:#7f84a3;--footbg:#232a63}
+h1,h2,h3,.logo{font-weight:400}h1{font-size:clamp(2.4rem,6.4vw,4.4rem);line-height:1}
+.hero{background:#232a63;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.hero .wrap{width:auto;margin:0;padding:clamp(30px,5vw,70px) clamp(16px,4vw,60px) clamp(30px,5vw,70px) max(16px,calc((100vw - 1200px)/2));display:grid;align-content:center}.hero p{max-width:40ch;margin-top:16px;color:#dfe2fb;font-size:1.1rem}.hero img{width:100%;height:100%;min-height:min(560px,72vh);object-fit:cover}@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{min-height:0;height:52vw}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,260px),1fr));gap:28px 16px}
+.item{position:relative}.item .pic{display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden}.item .pic img{width:100%;height:100%;object-fit:cover}
+.item h3{font-size:1.15rem;margin-top:12px}.item a{text-decoration:none}.item s{color:var(--soft);margin-left:6px}
+.wish{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.wish[aria-pressed=true]{color:var(--hot)}.wish[aria-pressed=true] svg{fill:currentColor}
+.prints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.prints a{position:relative;aspect-ratio:4/5;text-decoration:none;overflow:hidden}
+.prints img{width:100%;height:100%;object-fit:cover}.prints span{position:absolute;left:0;bottom:0;background:#fff;padding:8px 14px;font:1.1rem var(--head)}
+@media(max-width:600px){.prints a{aspect-ratio:3/5}}
+.tools{display:grid;grid-template-columns:1fr 200px;gap:12px;margin-block:20px 16px}@media(max-width:560px){.tools{grid-template-columns:1fr}}
+.shot img{width:100%;height:auto}.row .pic img{width:64px;height:72px;object-fit:cover}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #7f84a3}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--main)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 40px}.facts p{color:var(--soft);margin-top:4px}
+table{border-collapse:collapse;width:100%;max-width:560px}td,th{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+</style></head><body>
+<a class="skip" href="#shop">Skip to shop</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#home">Rangrez Vastra</a>
+<nav id="menu"><a href="#shop">Shop</a><a href="#sizes">Size guide</a><a href="#about">Our shop</a><a href="#contact">Visit us</a></nav>
+<a class="ico" href="#saved" aria-label="Saved items"><svg width="0" height="0"></svg></a><button class="ico" data-do="cart" aria-label="Open bag"></button>
+<button class="ico burger" data-do="menu" aria-label="Menu" aria-controls="menu" aria-expanded="false"></button></div></header>
+<main id="app" tabindex="-1"></main>
+<dialog class="cart" data-title="Your bag" aria-label="Your bag"></dialog>
+<footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('.nav a.ico').innerHTML = ICON.heart + '<b id="wc"></b>'; $('.nav button.ico').innerHTML = ICON.bag + '<b data-count></b>'; $('.burger').innerHTML = ICON.menu;
+
+const P = [
+  ['Teal cotton saree', 'teal', 'Women', 1899, 2399, 'Handloom cotton with a striped yellow pallu, 5.5 m'],
+  ['Charcoal muslin saree', 'charcoal', 'Women', 2299, 0, 'Fine muslin with a pink border and printed blouse piece'],
+  ['Embroidered bridal lehenga', 'lehenga', 'Women', 18999, 22999, 'Velvet and net with gold thread work, made to measure'],
+  ['Mirror-work kurta', 'mint', 'Men', 2499, 0, 'Mint georgette with small mirrors, fully lined'],
+  ['Indigo pathani set', 'pathani', 'Men', 1799, 2199, 'Kurta and salwar in crisp cotton blend'],
+  ['Black kurta with waistcoat', 'black', 'Men', 3299, 0, 'Three pieces with a woven waistcoat'],
+  ['Grey short-sleeve kurta', 'grey', 'Men', 1199, 1499, 'Easy summer cotton with a trimmed placket'],
+  ['Banarasi silk dupatta', 'fabric', 'Accessories', 1499, 0, 'Zari weave with hand-tied tassels, 2.5 m']
+].map(([name, img, cat, price, was, note], i) => ({ id: i, name, img, cat, price, was, note }));
+const sizesOf = p => /saree|dupatta/.test(p.name) ? ['Free size'] : ['S', 'M', 'L', 'XL', 'XXL'];
+const art = (p, l = '') => `<img src="img/fashion/${p.img}.jpg" alt="${l}" width="640" height="800" loading="lazy">`;
+const find = k => { const [i, s] = k.split('|'), p = P[i]; return p && s ? { name: p.name, price: p.price, note: s, pic: art(p) } : null };
+const cart = makeCart('rangrez-bag-2', find, s => s >= 1500 ? 0 : 79);
+
+let saved = store.get('rangrez-saved-2', []);
+const badge = () => $('#wc').textContent = saved.length || ''; badge();
+actions.wish = b => { const i = +b.dataset.id; saved = saved.includes(i) ? saved.filter(x => x !== i) : [...saved, i]; store.set('rangrez-saved-2', saved); b.setAttribute('aria-pressed', saved.includes(i)); badge(); toast(saved.includes(i) ? 'Saved' : 'Removed from saved') };
+const price = p => `${inr(p.price)}${p.was ? ` <s>${inr(p.was)}</s>` : ''}`;
+const card = p => `<article class="item"><a href="#item-${p.id}"><div class="pic">${art(p)}</div><h3>${p.name}</h3><span>${price(p)}</span></a><button class="wish" data-do="wish" data-id="${p.id}" aria-label="Save ${p.name}" aria-pressed="${saved.includes(p.id)}">${ICON.heart}</button></article>`;
+
+/* ---- Pages ---- */
+const F = { cat: 'All', q: '', sort: 'new' };
+const results = () => { let r = P.filter(p => (F.cat === 'All' || p.cat === F.cat) && (p.name + p.cat + p.note).toLowerCase().includes(F.q.toLowerCase())); if (F.sort === 'low') r.sort((a, b) => a.price - b.price); if (F.sort === 'high') r.sort((a, b) => b.price - a.price); return r };
+const list = () => { const r = results(); return `<p class="soft" role="status" style="margin-bottom:16px">${r.length} ${r.length === 1 ? 'style' : 'styles'}</p>${r.length ? `<div class="grid">${r.map(card).join('')}</div>` : `<div class="empty"><p>No style matches that. Try a shorter word or another category.</p><button class="btn" data-do="reset">Clear filters</button></div>`}` };
+const relist = () => { const l = $('#list'); if (l) l.innerHTML = list(); $$('[data-do=cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.cat)) };
+actions.cat = b => { F.cat = b.dataset.v; relist() };
+actions.reset = () => { Object.assign(F, { cat: 'All', q: '' }); $('#q').value = ''; relist() };
+actions.goto = b => { Object.assign(F, { cat: b.dataset.v, q: '' }) };
+document.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; relist() } if (e.target.id === 'sort') { F.sort = e.target.value; relist() } });
+
+let sel = {};
+const itemView = () => { const p = P[sel.id]; return `<div class="shot">${art(p, p.name)}</div>
+ <div><h1 style="font-size:clamp(2rem,4vw,3rem)">${p.name}</h1><p class="soft" style="margin:8px 0">${p.note}</p><p style="font-size:1.5rem;font-weight:600">${price(p)}</p>
+ <p class="lab" style="margin:22px 0 10px">Size</p><div class="chips">${sizesOf(p).map(s => `<button class="chip" data-do="size" data-k="s${s}" data-v="${s}" aria-pressed="${s === sel.s}">${s}</button>`).join('')}</div><p class="err" role="alert">${sel.e || ''}</p><a class="link small" href="#sizes">Which size is mine?</a>
+ <button class="btn hot full" style="margin-top:14px" data-do="add" data-k="add">Add to bag</button>
+ <div class="facts" style="margin-top:28px;grid-template-columns:1fr"><div><strong>Delivery</strong><p>Free above ₹1,500, otherwise ₹79. Usually 3 to 6 days.</p></div><div><strong>Exchange</strong><p>Wrong size? Exchange within 7 days, unworn with tags.</p></div><div><strong>Care</strong><p>Hand wash cold on its own. Dry in shade to keep the colours deep.</p></div></div></div>` };
+const redrawItem = () => redraw($('#item'), itemView());
+actions.size = b => { sel.s = b.dataset.v; sel.e = ''; redrawItem() };
+actions.add = () => { if (!sel.s) { sel.e = 'Pick a size first'; return redrawItem() } const k = `${sel.id}|${sel.s}`; cart.set(k, cart.qty(k) + 1); actions.cart() };
+
+const PAGES = {
+  home: () => `<section class="hero"><div class="wrap"><div><h1>Handloom for every day, silk for the big ones</h1><p>Sarees, kurtas and lehengas picked from weavers across India.</p><br><a class="btn hot" href="#shop">Shop all styles</a></div></div><img src="img/fashion/fabric.jpg" alt="Folded Banarasi silk with tassels" width="1464" height="823"></section>
+  <section class="sec wrap"><div class="top"><h2>New this week</h2><a class="link" href="#shop">See all ${P.length} styles</a></div><div class="grid">${[0, 3, 2, 1].map(i => card(P[i])).join('')}</div></section>
+  <section class="prints">${[['Women', 'charcoal', '50% 20%'], ['Men', 'mint', '50% 14%'], ['Accessories', 'fabric', '40% 50%']].map(([c, i, o]) => `<a href="#shop" data-do="goto" data-v="${c}"><img src="img/fashion/${i}.jpg" alt="" loading="lazy" style="object-position:${o}"><span>${c}</span></a>`).join('')}</section>
+  <section class="sec wrap facts"><div><h3>Pay when it arrives</h3><p>Cash or UPI at your door on every order.</p></div><div><h3>Seven-day exchange</h3><p>Send back a size that does not fit and get another.</p></div><div><h3>Free delivery</h3><p>On all orders above ₹1,500, anywhere in India.</p></div></section>`,
+  shop: () => `<section class="sec wrap"><h1 style="font-size:clamp(2rem,5vw,3.200rem)">All styles</h1><div class="tools"><div><label class="vh" for="q">Search</label><input id="q" type="search" placeholder="Search kurta, saree, dupatta" value="${esc(F.q)}"></div><div><label class="vh" for="sort">Sort</label><select id="sort">${[['new', 'Newest first'], ['low', 'Price: low to high'], ['high', 'Price: high to low']].map(([v, t]) => `<option value="${v}" ${F.sort === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+   <div class="chips" style="margin-bottom:20px">${['All', 'Women', 'Men', 'Accessories'].map(c => `<button class="chip" data-do="cat" data-v="${c}" aria-pressed="${F.cat === c}">${c}</button>`).join('')}</div><div id="list">${list()}</div></section>`,
+  item: id => { const p = P[+id] || P[0]; sel = { id: p.id, s: sizesOf(p).length === 1 ? 'Free size' : '' }; return `<section class="wrap" style="padding-block:20px 60px"><a class="link" href="#shop">Back to all styles</a><div class="split" id="item" style="margin-top:8px">${itemView()}</div></section><section style="background:var(--tint)"><div class="sec wrap"><h2 style="margin-bottom:24px">Goes well with</h2><div class="grid">${P.filter(x => x.id !== p.id && (x.cat === p.cat || x.cat === 'Accessories')).slice(0, 4).map(card).join('')}</div></div></section>` },
+  saved: () => `<section class="sec wrap"><h1 style="font-size:clamp(2rem,5vw,3.200rem);margin-bottom:24px">Saved items</h1>${saved.length ? `<div class="grid">${saved.map(i => card(P[i])).join('')}</div>` : `<div class="empty"><p>Tap the heart on a style to keep it here.</p><a class="btn" href="#shop">Browse styles</a></div>`}</section>`,
+  sizes: () => `<section class="sec wrap"><h1>Find your size</h1><p style="margin:14px 0 24px;max-width:60ch">Measure around the fullest part of your chest, keeping the tape loose. All sizes are in inches. Between two sizes? Take the larger one.</p><table><thead><tr><th>Size</th><th>Chest</th><th>Waist</th><th>Length</th></tr></thead><tbody>${[['S', 36, 30, 40], ['M', 38, 32, 41], ['L', 40, 34, 42], ['XL', 42, 36, 43], ['XXL', 44, 38, 44]].map(r => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th>${x}</th>`).join('')}</tr>`).join('')}</tbody></table></section>`,
+  about: () => `<section class="sec wrap"><h1 style="max-width:14ch">A family shop in the old bazaar</h1><p style="margin:18px 0 28px;max-width:62ch;font-size:1.1rem">We buy from weavers and tailors we know by name. Come in, touch the cloth, take your time. If you cannot come, the same shelves are on this website.</p><img src="img/fashion/shop.jpg" alt="Printed clothes hanging outside a shop" width="1464" height="823" style="width:100%;height:auto"></section>`,
+  contact: () => `<section class="sec wrap split"><div><h1>Visit the shop</h1><div class="facts" style="margin-top:26px;grid-template-columns:1fr"><div><strong>Address</strong><p>14, Bapu Bazaar, Jaipur 302003</p></div><div><strong>Open</strong><p>Monday to Saturday, 10:30 am to 8:30 pm</p></div><div><strong>Phone and WhatsApp</strong><p>98765 43210</p></div></div></div><form class="box" id="ask" novalidate><h2 style="margin-bottom:16px;font-size:1.5rem">Ask us anything</h2>${personFields()}${field('msg', 'Your question', 'required rows="4"', 'textarea')}<button class="btn full">Send question</button></form></section>`,
+  checkout: () => cart.count() ? `<section class="sec wrap"><h1 style="font-size:clamp(2rem,5vw,3rem);margin-bottom:26px">Checkout</h1><div class="split"><form id="order" novalidate>${personFields()}${field('addr', 'Full address', 'required rows="3" autocomplete="street-address"', 'textarea')}<div class="two">${field('city', 'City', 'required autocomplete="address-level2"')}${field('pin', 'PIN code', 'required inputmode="numeric" data-pin autocomplete="postal-code"')}</div>${pay()}<button class="btn hot full">Place order for ${inr(cart.total())}</button></form><div class="box"><h2 style="font-size:1.4rem;margin-bottom:10px">Your order</h2><p class="soft">${cart.count()} item${cart.count() > 1 ? 's' : ''}</p>${cart.sums()}<button class="link" data-do="cart">Change items</button></div></div></section>` : `<section class="sec wrap empty"><h1>Your bag is empty</h1><a class="btn" href="#shop">Browse styles</a></section>`
+};
+onForm.order = (f, d) => { const t = cart.total(), n = orderNo('RV'); cart.clear(); $('#app').innerHTML = `<section class="sec wrap done"><h1>Order placed</h1><p>Thank you, ${esc(d.name)}. We will call ${esc(d.phone)} before we send your parcel.</p><div class="box"><div class="sum"><span>Order number</span><strong>${n}</strong></div><div class="sum"><span>To pay</span><strong>${inr(t)}</strong></div><div class="sum"><span>Payment</span><strong>${esc(d.pay)}</strong></div><div class="sum"><span>Deliver to</span><strong style="text-align:right">${esc(d.addr)}, ${esc(d.city)} ${esc(d.pin)}</strong></div></div>${demoNote('this order reaches your WhatsApp and order list')}<a class="btn" style="margin-top:18px" href="#home">Back to the shop</a></section>`; scrollTo(0, 0) };
+onForm.ask = f => { f.innerHTML = `<h2>Question received</h2><p style="margin:12px 0">We reply during shop hours.</p>${demoNote('questions reach your WhatsApp or email')}` };
+$('.foot').innerHTML = footer(`<div><h3>Rangrez Vastra</h3><p>14, Bapu Bazaar, Jaipur 302003</p></div><div><h3>Shop</h3><a href="#shop">All styles</a><br><a href="#saved">Saved items</a></div><div><h3>Help</h3><a href="#sizes">Size guide</a><br><a href="#contact">Contact</a></div>`);
+start(PAGES);
+}
+</script></body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baithak Furniture</title>
+<meta name="description" content="Sofas, chairs and lamps you can turn around in 3D before you buy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Gasoek+One&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--ink:#1c1714;--soft:#5f554e;--line:#d8d0c8;--tint:#f0ebe5;--main:#1c1714;--hot:#1c1714;--r:0px;--chip:0px;--head:'Gasoek One',Impact,sans-serif;--text:'Familjen Grotesk',system-ui,sans-serif;--fieldline:#857970;--focus:#c2410c;--room:#9db4dd}
+h1,h2,.logo{font-weight:400;letter-spacing:-.01em}h2{font-size:clamp(1.700rem,3.800vw,2.800rem)}h3{font-family:var(--text);font-weight:700}
+.hero{position:relative;height:calc(100svh - 67px);min-height:560px;background:var(--room);transition:background-color .8s;overflow:hidden}
+.word{position:absolute;left:0;right:0;top:3vh;text-align:center;font:400 21.500vw/.95 var(--head);color:#fff;user-select:none}
+.hero canvas,.hero .poster{position:absolute;inset:0;width:100%;height:100%}.hero .poster{object-fit:contain;padding:22vh 0 12vh}
+.hero .low{position:absolute;left:0;right:0;bottom:26px;pointer-events:none}.hero .low .wrap{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}.hero .low .wrap>*{pointer-events:auto}.hero p{font-size:1.15rem;font-weight:500;max-width:32ch}
+.sws{display:flex;gap:6px}.sw{width:50px;height:50px;border:3px solid #fff;background:var(--c)}.sw[aria-pressed=true]{outline:3px solid #1c1714;outline-offset:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:4px}.it{background:var(--g);display:block;text-decoration:none;padding:20px;position:relative;overflow:hidden}.it img{width:100%;aspect-ratio:1.150;object-fit:contain;transition:scale .5s,rotate .5s}.it:hover img{scale:1.08;rotate:-2deg}.it div{display:flex;justify-content:space-between;gap:12px;font-size:1.1rem}
+.view{position:relative;background:var(--room);transition:background-color .6s;height:min(76vh,720px)}.view canvas,.view img{position:absolute;inset:0;width:100%;height:100%}.view img{object-fit:contain;padding:10%}.hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:600;pointer-events:none}
+.facts{border-top:2px solid var(--ink);margin-block:22px}.facts div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px 44px}.info p{color:var(--soft);margin-top:4px}
+.dark{background:#1c1714;color:#fff}.dark .info p{color:#d9cfc6}.row .pic{background:var(--tint)}.row .pic img{width:64px;height:64px;object-fit:contain}
+</style></head><body>
+<a class="skip" href="#shop">Skip to furniture</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#home">Baithak</a><nav id="mn"><a href="#shop">Furniture</a><a href="#visit">Book a visit</a><a href="#about">How we build</a></nav><button class="ico" data-do="cart" aria-label="Open cart"></button><button class="ico burger" data-do="menu" aria-label="Menu" aria-controls="mn" aria-expanded="false"></button></div></header>
+<main id="app" tabindex="-1"></main><dialog class="cart" data-title="Your cart" aria-label="Your cart"></dialog><footer class="foot"></footer>
+<script src="kit.js"></script>
+<script type="module">
+$('.nav button.ico').innerHTML = ICON.bag + '<b data-count></b>'; $('.burger').innerHTML = ICON.menu;
+/* fabric: [name in the 3D file, name for people, swatch, room colour] */
+const P = [
+  { id: 'sofa', name: 'Chand curved sofa', price: 64999, note: 'A half-moon sofa with a built-in ottoman seat', size: '262 x 152 x 84 cm', made: 'Velvet on a pine frame, steel legs', turn: -.35, fabrics: [['Navy', 'Neel', '#2c4a94', '#9db4dd'], ['Champagne', 'Malai', '#cdb79c', '#d99a6c'], ['Pale Pink', 'Gulab', '#e0a9a6', '#b8566a'], ['Gray', 'Megh', '#7c7f86', '#c5cad3'], ['Black', 'Kajal', '#2a2a2d', '#e3a63b']] },
+  { id: 'chair', name: 'Dopahar lounge chair', price: 12499, note: 'Low and wide, made for a long read', size: '64 x 72 x 78 cm', made: 'Velvet seat, solid walnut legs', turn: .5, fabrics: [['Mango Velvet', 'Mango', '#e88a2c', '#8fb8b0'], ['Peacock Velvet', 'Mor', '#14606a', '#e9b36a']] },
+  { id: 'damask', name: 'Mehfil accent chair', price: 13999, note: 'Purple damask with a gold woven motif', size: '64 x 72 x 78 cm', made: 'Jacquard seat, solid walnut legs', turn: .5, room: '#e7b9cf' },
+  { id: 'leather', name: 'Haveli three-seater', price: 89999, note: 'Carved wood, leather arms and seven cushions', size: '228 x 98 x 104 cm', made: 'Leather and woven cotton on sheesham', turn: .35, room: '#c9a27c' },
+  { id: 'pouf', name: 'Gola silk pouf', price: 4999, note: 'Floor seat in shot silk that changes colour as you walk past', size: '70 cm wide, 24 cm high', made: 'Silk blend with cotton filling', turn: 0, room: '#e9c0b4' },
+  { id: 'lamp', name: 'Dhoop copper lamp', price: 3499, note: 'Wall lamp in brushed copper with a swivel arm', size: '26 x 32 x 34 cm', made: 'Copper-plated steel, E27 bulb', turn: .5, room: '#a9b8a0' }
+];
+const by = id => P.find(p => p.id === id), roomOf = (p, f) => f ? p.fabrics.find(x => x[0] === f)[3] : p.fabrics?.[0][3] ?? p.room;
+const still = p => `../models/${p.id}.webp`;
+const find = k => { const [id, f] = k.split('|'), p = by(id); if (!p || (f && !p.fabrics?.some(x => x[0] === f))) return null; return { name: p.name, price: p.price, note: f ? 'Fabric: ' + p.fabrics.find(x => x[0] === f)[1] : '', pic: `<img src="${still(p)}" alt="">` } };
+const cart = makeCart('baithak-cart', find, s => s >= 20000 ? 0 : 799);
+const swatches = (p, on) => p.fabrics ? `<div class="sws" role="group" aria-label="Fabric colour">${p.fabrics.map(f => `<button class="sw" style="--c:${f[2]}" data-do="fabric" data-v="${f[0]}" aria-label="${f[1]}" aria-pressed="${f[0] === on}"></button>`).join('')}</div>` : '';
+
+let stage = null, cur = null;
+async function put(canvas, p, opt = {}) {
+  cur = { p, f: p.fabrics?.[0][0] ?? '' };
+  try {
+    const { createStage } = await import('./stage3d.js'); if (!canvas.isConnected) return;
+    const s = createStage(canvas, { light: .95, shadow: .75, spin: .22, ...opt }); if (!s) return;
+    canvas.style.opacity = 0; s.pose({ turn: p.turn, tilt: .16, zoom: opt.zoom ?? 1, y: opt.y ?? 0 }, true); await s.load(`../models/${p.id}.glb`, cur.f || undefined);
+    if (!canvas.isConnected) return s.destroy(); canvas.style.transition = 'opacity .5s'; canvas.style.opacity = 1; canvas.parentElement.querySelector('.poster')?.remove(); stage = s;
+  } catch (e) { console.warn('3D is not available', e) }
+}
+actions.fabric = b => { cur.f = b.dataset.v; stage?.variant(cur.f); $('[data-room]').style.setProperty('--room', roomOf(cur.p, cur.f)); $$('[data-do=fabric]').forEach(x => x.setAttribute('aria-pressed', x === b)); const n = $('#fname'); if (n) n.textContent = b.getAttribute('aria-label') };
+actions.buy = () => { const k = cur.p.id + '|' + cur.f; cart.set(k, cart.qty(k) + 1); actions.cart() };
+const card = p => `<a class="it" style="--g:${roomOf(p)}" href="#item-${p.id}"><img src="${still(p)}" alt="${p.name}" loading="lazy"><div><strong>${p.name}</strong><span>${inr(p.price)}</span></div></a>`;
+
+const PAGES = {
+  home: () => `<section class="hero" data-room style="--room:${roomOf(P[0])}"><div class="word" aria-hidden="true">Baithak</div><img class="poster" src="${still(P[0])}" alt="Curved blue velvet sofa"><canvas id="hero" tabindex="0" role="img" aria-label="Chand curved sofa in 3D. Drag, or use the arrow keys, to turn it."></canvas>
+   <div class="low"><div class="wrap"><div><h1 class="vh">Baithak Furniture</h1><p>Turn it around. Change the fabric. Then come and sit on it.</p></div>${swatches(P[0], 'Navy')}<a class="btn" href="#item-sofa">Chand sofa, ${inr(P[0].price)}</a></div></div></section>
+  <section style="padding-top:clamp(40px,7vw,80px)"><div class="wrap top"><h2>Pull up a seat</h2><a class="link" href="#shop">All furniture</a></div><div class="grid">${P.slice(1).concat().slice(0, 3).map(card).join('')}</div></section>
+  <section class="dark"><div class="sec wrap info"><div><h3>See every side</h3><p>Each piece on this site is a 3D model at true proportions.</p></div><div><h3>Free delivery above ₹20,000</h3><p>Our team carries it in, sets it up and takes the packing away.</p></div><div><h3>Five years on the frame</h3><p>If the wood gives way, we repair or replace it.</p></div></div></section>`,
+  shop: () => `<section style="padding-top:clamp(40px,6vw,70px)"><div class="wrap"><h1 style="margin-bottom:24px">All furniture</h1></div><div class="grid">${P.map(card).join('')}</div></section>`,
+  item: id => { const p = by(id) || P[0]; return `<section class="view" data-room style="--room:${roomOf(p)}"><img class="poster" src="${still(p)}" alt="${p.name}"><canvas id="one" tabindex="0" role="img" aria-label="${p.name} in 3D. Drag, or use the arrow keys, to turn it."></canvas><span class="hint">Drag to turn</span></section>
+   <section class="wrap split" style="padding-block:34px 64px"><div><h1>${p.name}</h1><p style="font-size:1.2rem;margin-top:12px">${p.note}.</p><div class="facts"><div><span>Size</span><strong>${p.size}</strong></div><div><span>Made of</span><strong style="text-align:right">${p.made}</strong></div><div><span>Delivery</span><strong>7 to 10 days</strong></div></div></div><div class="box"><p style="font-size:2rem;font-weight:700">${inr(p.price)}</p>${p.fabrics ? `<p style="margin:16px 0 10px"><strong>Fabric:</strong> <span id="fname">${p.fabrics[0][1]}</span></p>${swatches(p, p.fabrics[0][0])}` : ''}<button class="btn full" style="margin-top:20px" data-do="buy">Add to cart</button><a class="btn line full" style="margin-top:10px" href="#visit">Sit on it first</a></div></section>` },
+  about: () => `<section class="sec wrap"><h1 style="max-width:12ch">Built the slow way</h1><div class="info" style="margin-top:34px">${[['Seasoned wood', 'Every frame is cut from wood that has dried for a year, so it does not twist in the monsoon.'], ['Joints before screws', 'Legs and rails lock into each other. Screws only hold what the joint already carries.'], ['Webbing by hand', 'Tight at the back, softer at the front. That is why you sink in and still get up easily.'], ['Covers come off', 'Most covers unzip. Wash them, or change the colour in five years.']].map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></section>`,
+  visit: () => `<section class="sec wrap split"><div><h1>Come and sit</h1><p style="font-size:1.15rem;margin:16px 0 24px;max-width:44ch">Book half an hour. We will put out the pieces you like, make tea and leave you alone with them.</p><div class="info" style="grid-template-columns:1fr"><div><h3>Showroom</h3><p>Kirti Nagar Furniture Block, New Delhi 110015</p></div><div><h3>Open</h3><p>Tuesday to Sunday, 11 am to 8 pm</p></div><div><h3>Phone and WhatsApp</h3><p>98765 43210</p></div></div></div><form class="box" id="come" novalidate>${personFields()}${field('piece', 'Which piece?', '', 'select', `<option>Not sure yet</option>${P.map(p => `<option>${p.name}</option>`).join('')}`)}${field('day', 'Which day?', 'required', 'select', `<option value="">Choose a day</option>${nextDays(6, 1).map(d => `<option>${d.long}</option>`).join('')}`)}<button class="btn full">Book my visit</button></form></section>`,
+  checkout: () => cart.count() ? `<section class="sec wrap"><h1 style="margin-bottom:24px">Checkout</h1><div class="split"><form id="order" novalidate>${personFields()}${field('addr', 'Address, floor and landmark', 'required rows="3" autocomplete="street-address"', 'textarea')}${field('lift', 'Is there a lift?', '', 'select', '<option>Yes</option><option>No, stairs only</option>')}${pay()}<button class="btn full">Place order for ${inr(cart.total())}</button></form><div class="box"><h2 style="font-size:1.5rem">Your cart</h2>${cart.sums()}<button class="link" data-do="cart">Change items</button></div></div></section>` : `<section class="sec wrap empty"><h1>Your cart is empty</h1><a class="btn" href="#shop">See the furniture</a></section>`
+};
+onForm.order = (f, d) => { const t = cart.total(), n = orderNo('BF'); cart.clear(); $('#app').innerHTML = `<section class="sec wrap done"><h1>Order placed</h1><p>Thank you, ${esc(d.name)}. We will call to fix the delivery day.</p><div class="box"><div class="sum"><span>Order number</span><strong>${n}</strong></div><div class="sum"><span>To pay</span><strong>${inr(t)}</strong></div><div class="sum"><span>Lift</span><strong>${esc(d.lift)}</strong></div></div>${demoNote('this order reaches your WhatsApp')}<a class="btn" style="margin-top:18px" href="#shop">Back to furniture</a></section>`; scrollTo(0, 0) };
+onForm.come = (f, d) => { f.innerHTML = `<h2>Visit booked</h2><p style="margin:12px 0">${esc(d.day)}. We will keep the ${d.piece === 'Not sure yet' ? 'tea' : esc(d.piece)} ready.</p>${demoNote('visits reach your WhatsApp')}` };
+$('.foot').innerHTML = footer(`<div><h3>Baithak Furniture</h3><p>Kirti Nagar Furniture Block, New Delhi 110015</p></div><div><h3>Shop</h3><a href="#shop">All furniture</a><br><a href="#visit">Book a visit</a></div><div><h3>Open</h3><p>Tuesday to Sunday, 11 am to 8 pm</p></div>`);
+$('.foot .note').insertAdjacentHTML('beforeend', '<br>3D models by Eric Chadwick for Wayfair and Darmstadt Graphics Group, and Fran Calvente, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, compressed for the web.');
+start(PAGES, (key, id) => { stage?.destroy(); stage = null; if (key === 'home') put($('#hero'), P[0], { zoom: innerWidth > 760 ? 1.42 : 1.05, y: -.07 }); if (key === 'item') put($('#one'), by(id) || P[0]) });
+</script></body></html>

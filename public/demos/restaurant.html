@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tawa Junction</title>
+<meta name="description" content="Family restaurant. See the menu, order home or book a table.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--ink:#3a0d0b;--soft:#7a4a43;--line:#f0d6cb;--tint:#ffefd2;--main:#a81616;--hot:#ffb400;--on-hot:#3a0d0b;--r:10px;--head:Shrikhand,Georgia,serif;--text:'Anek Latin',system-ui,sans-serif;--nav:#a81616;--on-nav:#fff;--navline:#c74434;--fieldline:#a9786f;--focus:#e08a00;--footbg:#3a0d0b}
+h1,h2,.logo{font-weight:400}h3{font-family:var(--text);font-weight:700;font-size:1.2rem}h1{line-height:1.05}
+.hero{background:#2a0c08 url(img/restaurant/hero.jpg) 50% 40%/cover;color:#fff;position:relative}.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#200604f5 6%,#20060499 48%,#20060426)}.hero .wrap{position:relative;min-height:min(680px,82vh);display:grid;align-items:end;padding-block:clamp(28px,4vw,56px)}
+.hero h1{font-size:clamp(2.6rem,6.6vw,4.8rem)}.hero p{font-size:1.2rem;margin:14px 0 24px;max-width:36ch}.hero .chips{gap:12px}
+
+.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 44px}
+.d{display:grid;grid-template-columns:1fr 118px;gap:14px;padding:20px 0;border-bottom:1px solid var(--line);align-items:center}
+.d p{color:var(--soft);font-size:.95rem;margin:3px 0 6px}.d .r{display:grid;justify-items:center;gap:6px}.f{height:auto;object-fit:cover}.d .f{width:118px;height:96px;border-radius:10px}
+.add{min-height:44px;min-width:88px;border-radius:10px;border:2px solid var(--main);color:var(--main);font-weight:700}.add:hover{background:var(--main);color:#fff}.d .step button{width:36px}
+.vn{display:inline-block;width:17px;height:17px;border:2px solid #14803a;border-radius:3px;position:relative;vertical-align:-3px;margin-right:7px}.vn::after{content:"";position:absolute;inset:2.500px;border-radius:50%;background:#14803a}.vn.n{border-color:#9c2b14}.vn.n::after{background:#9c2b14;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.stars{background:var(--tint)}.stars .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,220px),1fr));gap:26px 20px}.stars .g>div{text-align:center;display:grid;gap:6px;justify-items:center;align-content:start}.stars .f{width:100%;aspect-ratio:4/3;border-radius:12px}.split>.f{width:100%;border-radius:12px}
+.bk{background:#ffb400}.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.slots .chip{padding:8px 4px;border-radius:10px}
+.day{border-radius:10px;line-height:1.2;padding:8px 14px}.day b{display:block}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 44px}
+.row .pic{border-radius:8px}.row .pic .f{width:64px;height:72px}</style></head><body>
+<a class="skip" href="#menu">Skip to menu</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#home">Tawa Junction</a><nav id="mn"><a href="#menu">Menu</a><a href="#table">Book a table</a><a href="#party">Parties</a><a href="#contact">Find us</a></nav>
+<button class="ico" data-do="cart" aria-label="Open order"></button><button class="ico burger" data-do="menu" aria-label="Menu" aria-controls="mn" aria-expanded="false"></button></div></header>
+<main id="app" tabindex="-1"></main><dialog class="cart" data-title="Your order" aria-label="Your order"></dialog><footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('.nav button.ico').innerHTML = ICON.bag + '<b data-count></b>'; $('.burger').innerHTML = ICON.menu;
+const food = (k, l = '') => `<img class="f" src="img/restaurant/${k}.jpg" alt="${l}" width="900" height="675" loading="lazy">`;
+
+/* ---- Menu: picture, name, description, price, veg, group, spice ---- */
+const M = Object.fromEntries([
+  ['samosa', 'Samosa, 3 pieces', 'Aloo filling, green chutney and imli chutney', 89, 1, 'Starters'], ['idli', 'Idli with chutney', 'Three soft idlis and fresh coconut chutney', 99, 1, 'Starters'],
+  ['paneer', 'Paneer butter masala', 'Soft paneer in tomato, butter and cream', 269, 1, 'Main course'], ['butter', 'Chicken tikka masala', 'Charred chicken in a thick, spiced gravy', 349, 0, 'Main course'], ['palak', 'Corn palak with paratha', 'Garlic spinach, sweet corn and lachha paratha', 249, 1, 'Main course'],
+  ['biryani', 'Chicken dum biryani', 'Long-grain rice, fried onion and mint', 299, 0, 'Rice and dosa'], ['dosa', 'Masala dosa', 'Crisp dosa, potato masala, sambar and three chutneys', 169, 1, 'Rice and dosa'], ['meals', 'Banana leaf meals', 'Rice, sambar, papad, vada and three vegetables', 219, 1, 'Rice and dosa'],
+  ['jamun', 'Gulab jamun, 3 pieces', 'Fried fresh through the evening', 99, 1, 'Sweets and drinks'], ['chai', 'Masala chai', 'Poured hot into copper glasses', 49, 1, 'Sweets and drinks']
+].map(([id, name, note, price, veg, cat]) => [id, { id, name, note, price, veg, cat, pic: food(id) }]));
+const CATS = [...new Set(Object.values(M).map(d => d.cat))], F = { veg: false, cat: 'All' };
+let cart; const buy = d => cart.qty(d.id) ? cart.stepper(d.id) : `<button class="add" data-do="more" data-id="${d.id}" data-k="m${d.id}" aria-label="Add ${d.name}">Add</button>`;
+cart = makeCart('tawa-order', k => M[k] && { ...M[k], note: '' }, s => s >= 500 ? 0 : 40, id => $$('[data-buy]').forEach(e => { if (!id || e.dataset.buy === id) redraw(e, buy(M[e.dataset.buy])) }));
+const mark = d => `<span class="vn ${d.veg ? '' : 'n'}" role="img" aria-label="${d.veg ? 'Veg' : 'Non-veg'}"></span>`;
+const dish = d => `<article class="d"><div><h3>${mark(d)}${d.name}</h3><p>${d.note}</p><strong>${inr(d.price)}</strong></div><div class="r">${d.pic}<span data-buy="${d.id}">${buy(d)}</span></div></article>`;
+const menuList = () => CATS.filter(c => F.cat === 'All' || F.cat === c).map(c => `<section style="padding-top:30px"><h2>${c}</h2><div class="dishes">${Object.values(M).filter(d => d.cat === c && (!F.veg || d.veg)).map(dish).join('')}</div></section>`).join('');
+const remenu = () => { $('#list').innerHTML = menuList(); $$('[data-do=cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.cat)); $('[data-do=veg]').setAttribute('aria-pressed', F.veg) };
+actions.cat = b => { F.cat = b.dataset.v; remenu() }; actions.veg = () => { F.veg = !F.veg; remenu() };
+
+/* ---- Table booking ---- */
+const DAYS = nextDays(6), T = { n: 2, d: DAYS[0].id, t: '' }, TIMES = ['12:30 pm', '1:15 pm', '2:00 pm', '7:00 pm', '7:45 pm', '8:30 pm', '9:15 pm', '10:00 pm'];
+const full = (d, i) => (DAYS.findIndex(x => x.id === d) * 3 + i * 5) % 7 === 4;
+const booking = () => `<p class="lab" style="margin-bottom:8px">How many people?</p><div class="chips">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<button type="button" class="chip" data-do="bk" data-f="n" data-v="${n}" data-k="n${n}" aria-pressed="${T.n == n}">${n}</button>`).join('')}</div>
+ <p class="lab" style="margin:20px 0 8px">Which day?</p><div class="chips">${DAYS.map(d => `<button type="button" class="chip day" data-do="bk" data-f="d" data-v="${d.id}" data-k="${d.id}" aria-pressed="${T.d === d.id}"><b>${d.day}</b>${d.date}</button>`).join('')}</div>
+ <p class="lab" style="margin:20px 0 8px">What time?</p><div class="slots">${TIMES.map((t, i) => full(T.d, i) ? `<button type="button" class="chip" disabled style="opacity:.6;text-decoration:line-through;cursor:not-allowed" aria-label="${t}, full">${t}</button>` : `<button type="button" class="chip" data-do="bk" data-f="t" data-v="${t}" data-k="t${i}" aria-pressed="${T.t === t}">${t}</button>`).join('')}</div><p class="err" role="alert" style="margin-top:8px">${T.e || ''}</p>`;
+actions.bk = b => { T[b.dataset.f] = b.dataset.v; T.e = ''; if (b.dataset.f === 'd') T.t = ''; redraw($('#bk'), booking()) };
+
+const PAGES = {
+  home: () => `<section class="hero"><div class="wrap"><div><h1>Slow cooked, then straight to your table</h1><p>Curries, dosas and biryani for the whole family. Eat with us or order home.</p><div class="chips"><a class="btn hot" href="#menu">Order food</a><a class="btn line" href="#table">Book a table</a></div></div></div></section>
+  <section class="stars"><div class="wrap sec"><div class="top"><h2>What most tables order</h2><a class="link" href="#menu">Full menu</a></div><div class="g">${['paneer', 'biryani', 'dosa', 'butter'].map(k => `<div>${M[k].pic}<h3>${mark(M[k])}${M[k].name}</h3><strong>${inr(M[k].price)}</strong><span data-buy="${k}">${buy(M[k])}</span></div>`).join('')}</div></div></section>
+  <section class="sec wrap split" style="align-items:center"><div><h2>One kitchen, north and south</h2><p style="margin-top:14px;font-size:1.1rem;max-width:56ch">We grind our masala each morning, ferment the dosa batter overnight and cook every curry in small pots, so the last table eats as well as the first.</p></div>${food('meals', 'South Indian meals served on a banana leaf')}</section>
+  <section class="bk"><div class="wrap sec info"><div><h2>Come hungry</h2></div><div><h3>Lunch</h3><p>12 pm to 3:30 pm</p></div><div><h3>Dinner</h3><p>6:30 pm to 11 pm</p></div><div><a class="btn" href="#table">Book a table</a></div></div></section>`,
+  menu: () => `<section class="sec wrap"><div class="top" style="margin-bottom:18px"><h1>Menu</h1><p class="soft">Free delivery above ₹500, within 5 km</p></div><div class="chips"><button class="chip" data-do="veg" aria-pressed="${F.veg}">Veg only</button>${['All', ...CATS].map(c => `<button class="chip" data-do="cat" data-v="${c}" aria-pressed="${F.cat === c}">${c}</button>`).join('')}</div><div id="list">${menuList()}</div></section>`,
+  table: () => `<section class="sec wrap"><h1 style="margin-bottom:26px">Book a table</h1><form id="book" class="split" novalidate><div id="bk">${booking()}</div><div class="box">${personFields()}${field('msg', 'Anything we should know? (optional)', 'rows="2" placeholder="Birthday, high chair, window seat"', 'textarea')}<button class="btn full">Book my table</button><p class="small soft" style="margin-top:10px">We hold your table for 15 minutes.</p></div></form></section>`,
+  party: () => `<section class="sec wrap"><h1>Parties up to 60 guests</h1><p style="margin:14px 0 30px;font-size:1.1rem;max-width:60ch">Birthdays, kitty parties and office lunches in our upstairs hall. Choose a set menu and we take care of the rest.</p><div class="info">${[['Classic', 449, '2 starters, 2 mains, dal, rice, breads, 1 sweet'], ['Special', 649, '4 starters, 3 mains, dal, biryani, breads, 2 sweets'], ['Royal', 899, 'Live tandoor, 6 starters, 4 mains, biryani, breads, 3 sweets, mocktail']].map(([n, p, t]) => `<div class="box"><h2>${n}</h2><p style="font-size:1.4rem;font-weight:700;margin:8px 0">${inr(p)} per person</p><p>${t}</p></div>`).join('')}</div><a class="btn" style="margin-top:28px" href="#contact">Ask about a date</a></section>`,
+  contact: () => `<section class="sec wrap split"><div><h1>Find us</h1><div class="info" style="margin-top:22px;grid-template-columns:1fr"><div><h3>Address</h3><p>First floor, 22 Station Road, Lucknow 226001</p></div><div><h3>Phone and WhatsApp</h3><p>98765 43210</p></div><div><h3>Open every day</h3><p>12 pm to 3:30 pm and 6:30 pm to 11 pm</p></div></div></div><form class="box" id="ask" novalidate><h2 style="margin-bottom:14px">Send a message</h2>${personFields()}${field('msg', 'Message', 'required rows="4"', 'textarea')}<button class="btn full">Send message</button></form></section>`,
+  checkout: () => cart.count() ? `<section class="sec wrap"><h1 style="margin-bottom:24px">Checkout</h1><div class="split"><form id="order" novalidate>${personFields()}${field('addr', 'Delivery address and landmark', 'required rows="3" autocomplete="street-address"', 'textarea')}${field('msg', 'Note for the kitchen (optional)', 'placeholder="Less spicy, no onion"')}${pay()}<button class="btn hot full">Place order for ${inr(cart.total())}</button></form><div class="box"><h2>Your order</h2>${cart.sums()}<button class="link" data-do="cart">Change items</button></div></div></section>` : `<section class="sec wrap empty"><h1>No dishes added yet</h1><a class="btn" href="#menu">See the menu</a></section>`
+};
+onForm.order = (f, d) => { const t = cart.total(), n = orderNo('TJ'); cart.clear(); $('#app').innerHTML = `<section class="sec wrap done"><h1>Order placed</h1><p>Thank you, ${esc(d.name)}. Your food should reach you in about 45 minutes.</p><div class="box"><div class="sum"><span>Order number</span><strong>${n}</strong></div><div class="sum"><span>To pay</span><strong>${inr(t)}</strong></div><div class="sum"><span>Payment</span><strong>${esc(d.pay)}</strong></div>${d.msg ? `<div class="sum"><span>Kitchen note</span><strong>${esc(d.msg)}</strong></div>` : ''}</div>${demoNote('the kitchen gets this order on WhatsApp')}<a class="btn" style="margin-top:18px" href="#menu">Back to the menu</a></section>`; scrollTo(0, 0) };
+onForm.book = (f, d) => { if (!T.t) { T.e = 'Choose a time'; redraw($('#bk'), booking()); return $('.slots').scrollIntoView({ block: 'center' }) } const day = DAYS.find(x => x.id === T.d); $('#app').innerHTML = `<section class="sec wrap done"><h1>Table booked</h1><p>See you soon, ${esc(d.name)}.</p><div class="box"><div class="sum"><span>Guests</span><strong>${T.n}</strong></div><div class="sum"><span>Day</span><strong>${day.long}</strong></div><div class="sum"><span>Time</span><strong>${T.t}</strong></div></div>${demoNote('you and your guest both get this on WhatsApp')}<a class="btn" style="margin-top:18px" href="#menu">See the menu</a></section>`; T.t = ''; scrollTo(0, 0) };
+onForm.ask = f => { f.innerHTML = `<h2>Message received</h2><p style="margin:12px 0">We will call you back between meals.</p>${demoNote('messages reach your WhatsApp')}` };
+$('.foot').innerHTML = footer(`<div><h3>Tawa Junction</h3><p>First floor, 22 Station Road, Lucknow 226001</p></div><div><h3>Eat</h3><a href="#menu">Menu</a><br><a href="#table">Book a table</a><br><a href="#party">Parties</a></div><div><h3>Open every day</h3><p>12 pm to 3:30 pm<br>6:30 pm to 11 pm</p></div>`);
+start(PAGES);
+}
+</script></body></html>

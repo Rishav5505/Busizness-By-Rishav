@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabzi Gali</title>
+<meta name="description" content="Fresh vegetables, fruit, dairy and kirana delivered to your door.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--ink:#12301d;--soft:#4b6353;--line:#d5e2d7;--tint:#eef6e8;--main:#0f6b35;--hot:#d63a1e;--r:12px;--head:'Baloo 2',system-ui,sans-serif;--text:'Baloo 2',system-ui,sans-serif;--nav:#0f6b35;--on-nav:#fff;--navline:#2b8550;--fieldline:#7c9784;--focus:#f2a900;--footbg:#0b4f27}
+h1{font-weight:800;line-height:1}h2,h3{font-weight:700}.logo{font-weight:800;font-size:1.7rem}
+.hero{background:#17210f url(img/grocery/hero.jpg) 60% 40%/cover;color:#fff;position:relative}.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d1a08e6,#0d1a0899 48%,#0d1a0800 82%)}.hero .wrap{position:relative;min-height:min(560px,70vh);display:grid;align-items:center}
+.hero .t{padding-block:clamp(34px,6vw,76px)}.hero p{font-size:1.15rem;margin:12px 0 22px;max-width:38ch}
+@media(max-width:760px){.hero::before{background:#0d1a08b0}}.cb{width:100%;height:auto;border-radius:16px;max-height:330px;object-fit:cover}
+.find{display:flex;gap:8px;max-width:460px}.find input{border-color:#12301d;border-width:2px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}.cats .chip{flex:none;font-weight:600}
+.bar{position:sticky;top:67px;background:var(--bg);z-index:10;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,172px),1fr));gap:26px 14px}
+.it{display:flex;flex-direction:column}.it .pic{background:var(--g);border-radius:16px;display:grid;place-items:center;height:164px;position:relative}.it .pic{overflow:hidden}.it .pic img{width:100%;height:100%;object-fit:cover}
+.it h3{margin-top:10px;line-height:1.2}.it .b{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;gap:6px;flex-wrap:wrap;min-height:54px}
+.it .b strong{font-size:1.15rem;line-height:1.1}.it s{color:var(--soft);font-size:.875rem;font-weight:400;display:block}
+.add{min-height:44px;min-width:76px;border:2px solid var(--main);color:var(--main);border-radius:12px;font-weight:700}.add:hover{background:var(--main);color:#fff}
+.step button{width:40px}.off{position:absolute;top:8px;left:8px;background:var(--hot);color:#fff;font-weight:700;font-size:.875rem;padding:2px 9px;border-radius:8px}
+.combo{background:var(--main);color:#fff}.combo .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;align-items:center}.combo ul{columns:2;margin-block:12px 18px}
+.mini{position:fixed;left:16px;right:16px;bottom:14px;z-index:30;margin:auto;max-width:520px;background:var(--hot);color:#fff;border-radius:14px;min-height:58px;padding:6px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:700;box-shadow:0 6px 20px rgb(0 0 0/.3)}.mini[hidden]{display:none}
+.free{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 14px}.free i{display:block;height:100%;background:var(--main)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px 44px}.how p{color:var(--soft)}
+.foot{padding-bottom:96px}
+.row .pic{border-radius:8px}.row .pic img{width:64px;height:72px;object-fit:cover}</style></head><body>
+<a class="skip" href="#home">Skip to products</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#home">Sabzi Gali</a><nav id="menu"><a href="#home">Shop</a><a href="#delivery">Delivery areas</a><a href="#contact">Contact</a></nav>
+<button class="ico" data-do="cart" aria-label="Open basket"></button><button class="ico burger" data-do="menu" aria-label="Menu" aria-controls="menu" aria-expanded="false"></button></div></header>
+<main id="app" tabindex="-1"></main>
+<button class="mini" data-do="cart" hidden></button>
+<dialog class="cart" data-title="Your basket" aria-label="Your basket"></dialog>
+<footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('.nav button.ico').innerHTML = ICON.bag + '<b data-count></b>'; $('.burger').innerHTML = ICON.menu;
+const pic = k => `<img src="img/grocery/${k}.jpg" alt="" width="900" height="675" loading="lazy">`;
+
+/* ---- Products: picture, name, pack size, price, old price, group ---- */
+const P = Object.fromEntries([
+  ['tomato', 'Tomato', '1 kg', 38, 48, 'Vegetables'], ['onion', 'Onion', '1 kg', 34, 0, 'Vegetables'], ['potato', 'New potato', '1 kg', 28, 0, 'Vegetables'], ['palak', 'Palak', '250 g', 20, 0, 'Vegetables'], ['carrot', 'Carrot', '500 g', 32, 40, 'Vegetables'], ['chilli', 'Green chilli', '100 g', 12, 0, 'Vegetables'],
+  ['banana', 'Banana', '6 pieces', 42, 0, 'Fruit'], ['mango', 'Mango', '1 kg', 149, 189, 'Fruit'],
+  ['milk', 'Farm milk', '500 ml bottle', 45, 0, 'Dairy and eggs'], ['eggs', 'Brown eggs', '6 pieces', 66, 78, 'Dairy and eggs'],
+  ['masoor', 'Masoor dal', '1 kg', 110, 125, 'Kirana'], ['mixdal', 'Dal sampler', '6 dals, 250 g each', 210, 0, 'Kirana'], ['spices', 'Masala box', '6 spices', 240, 280, 'Kirana']
+].map(([id, name, note, price, was, cat]) => [id, { id, name, note, price, was, cat, pic: pic(id) }]));
+const G = { Vegetables: '#e2f2d3', Fruit: '#ffe9c4', 'Dairy and eggs': '#dcecfb', Kirana: '#fbe0d5' }, CATS = Object.keys(G), FREE = 299;
+const F = { cat: 'All', q: '' };
+let cart;
+const buy = p => cart.qty(p.id) ? cart.stepper(p.id) : `<button class="add" data-do="more" data-id="${p.id}" data-k="m${p.id}" aria-label="Add ${p.name}">Add</button>`;
+const card = p => `<article class="it" style="--g:${G[p.cat]}"><div class="pic">${p.pic}${p.was ? `<span class="off">₹${p.was - p.price} off</span>` : ''}</div><h3>${p.name}</h3><span class="soft">${p.note}</span><div class="b"><strong>${inr(p.price)}${p.was ? `<s>${inr(p.was)}</s>` : ''}</strong><span data-buy="${p.id}">${buy(p)}</span></div></article>`;
+const change = id => {
+  $$('[data-buy]').forEach(e => { if (!id || e.dataset.buy === id) redraw(e, buy(P[e.dataset.buy])) });
+  const m = $('.mini'), n = cart.count(); m.hidden = !n || location.hash === '#checkout'; m.innerHTML = `<span>${n} item${n > 1 ? 's' : ''}, ${inr(cart.sub())}</span><span>View basket</span>`;
+};
+cart = makeCart('sabzi-basket', k => P[k], s => s >= FREE ? 0 : 25, change);
+const progress = () => { const l = FREE - cart.sub(); return `<p>${l > 0 ? `Add ${inr(l)} more for free delivery` : 'You get free delivery'}</p><div class="free"><i style="width:${Math.min(100, cart.sub() / FREE * 100)}%"></i></div>` };
+const oldSums = cart.sums; cart.sums = () => progress() + oldSums();
+
+const groups = () => { const hit = Object.values(P).filter(p => (F.cat === 'All' || p.cat === F.cat) && (p.name + p.cat).toLowerCase().includes(F.q.toLowerCase())); return hit.length ? CATS.map(c => { const r = hit.filter(p => p.cat === c); return r.length ? `<section style="padding-block:28px 14px"><h2 style="margin-bottom:16px">${c}</h2><div class="grid">${r.map(card).join('')}</div></section>` : '' }).join('') : `<div class="empty"><p>We do not have “${esc(F.q)}” today. Try another word, or ask us on WhatsApp.</p><button class="btn" data-do="clear">Show everything</button></div>` };
+const relist = () => { $('#list').innerHTML = groups(); $$('[data-do=cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.cat)) };
+actions.cat = b => { F.cat = b.dataset.v; relist(); $('.bar').scrollIntoView({ block: 'start' }) }; actions.clear = () => { F.q = ''; F.cat = 'All'; $('#q').value = ''; relist() };
+document.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; F.cat = 'All'; relist() } });
+onForm.find = () => $('.bar').scrollIntoView();
+const COMBO = ['masoor', 'mixdal', 'spices', 'onion', 'potato', 'eggs'];
+actions.combo = () => { COMBO.forEach(i => cart.set(i, cart.qty(i) + 1)); toast('Monthly basics added to your basket') };
+
+const AREAS = [['Sector 14, 15, 17', 'Morning, afternoon and evening'], ['Sector 21, 22, 23', 'Morning and evening'], ['Palam Vihar', 'Morning and evening'], ['DLF Phase 1 to 3', 'Evening only'], ['Sohna Road', 'Evening only']];
+const PAGES = {
+  home: () => `<section class="hero"><div class="wrap"><div class="t"><h1>Mandi-fresh sabzi at your door</h1><p>Order tonight and cook it tomorrow. Free delivery above ₹${FREE}.</p><form class="find" id="find" novalidate role="search"><label class="vh" for="q">Search groceries</label><input id="q" type="search" placeholder="Search tomato, dal, milk" value="${esc(F.q)}"><button class="btn">Search</button></form></div></div></section>
+  <div class="bar"><div class="wrap cats">${['All', ...CATS].map(c => `<button class="chip" data-do="cat" data-v="${c}" aria-pressed="${F.cat === c}">${c}</button>`).join('')}</div></div><div class="wrap" id="list" style="min-height:60vh;padding-bottom:40px">${groups()}</div>
+  <section class="combo"><div class="wrap sec"><div><h2>Monthly basics in one tap</h2><ul>${COMBO.map(i => `<li>${P[i].name}, ${P[i].note}</li>`).join('')}</ul><button class="btn hot" data-do="combo">Add all for ${inr(COMBO.reduce((a, i) => a + P[i].price, 0))}</button></div><img class="cb" src="img/grocery/spices.jpg" alt="Turmeric, chilli, pepper and cinnamon on a board" width="900" height="675" loading="lazy"></div></section>
+  <section class="sec wrap how"><div><h3>Picked each morning</h3><p>We buy at the mandi before sunrise and sell the same day.</p></div><div><h3>Choose your time</h3><p>Morning, afternoon or evening. You pick the slot at checkout.</p></div><div><h3>Not fresh? Get it replaced</h3><p>Tell us the same day and we replace it with your next order.</p></div></section>`,
+  delivery: () => `<section class="sec wrap"><h1>Where we deliver</h1><p style="margin:12px 0 26px;font-size:1.1rem">Delivery is ₹25, and free above ₹${FREE}.</p><div style="max-width:620px">${AREAS.map(([a, t]) => `<div class="sum" style="border-bottom:1px solid var(--line);padding:14px 0;font-size:1.1rem"><strong>${a}</strong><span>${t}</span></div>`).join('')}</div><p class="soft" style="margin-top:20px">Live somewhere else in Gurugram? Send us your area and we will check.</p></section>`,
+  contact: () => `<section class="sec wrap split"><div><h1>Talk to the shop</h1><div class="how" style="margin-top:24px;grid-template-columns:1fr"><div><h3>Phone and WhatsApp</h3><p>98765 43210</p></div><div><h3>Shop</h3><p>Shop 6, Sadar Bazaar, Gurugram 122001</p></div><div><h3>Open every day</h3><p>7 am to 10 pm</p></div></div></div><form class="box" id="ask" novalidate><h2 style="margin-bottom:12px">Looking for something?</h2>${personFields()}${field('msg', 'What do you need?', 'required rows="3"', 'textarea')}<button class="btn full">Send request</button></form></section>`,
+  checkout: () => cart.count() ? `<section class="sec wrap"><h1 style="margin-bottom:24px">Checkout</h1><div class="split"><form id="order" novalidate>${personFields()}${field('addr', 'House number, street and landmark', 'required rows="2" autocomplete="street-address"', 'textarea')}${field('area', 'Area', 'required', 'select', `<option value="">Choose your area</option>${AREAS.map(a => `<option>${a[0]}</option>`).join('')}`)}<fieldset style="border:0;padding:0;margin:0 0 18px"><legend class="lab" style="margin-bottom:8px">When should we come tomorrow?</legend>${['7 am to 10 am', '12 pm to 3 pm', '6 pm to 9 pm'].map((s, i) => `<label class="pick"><input type="radio" id="slot${i}" name="slot" value="${s}" ${i ? '' : 'checked'}>${s}</label>`).join('')}</fieldset>${pay()}<button class="btn hot full">Place order for ${inr(cart.total())}</button></form><div class="box"><h2>Your basket</h2>${cart.sums()}<button class="link" data-do="cart">Change items</button></div></div></section>` : `<section class="sec wrap empty"><h1>Your basket is empty</h1><a class="btn" href="#home">Start shopping</a></section>`
+};
+onForm.order = (f, d) => { const t = cart.total(), n = orderNo('SG'); cart.clear(); $('#app').innerHTML = `<section class="sec wrap done"><h1>Order placed</h1><p>Thank you, ${esc(d.name)}. Your groceries will come tomorrow, ${esc(d.slot)}.</p><div class="box"><div class="sum"><span>Order number</span><strong>${n}</strong></div><div class="sum"><span>To pay</span><strong>${inr(t)}</strong></div><div class="sum"><span>Payment</span><strong>${esc(d.pay)}</strong></div><div class="sum"><span>Address</span><strong style="text-align:right">${esc(d.addr)}, ${esc(d.area)}</strong></div></div>${demoNote('this order reaches your WhatsApp and order list')}<a class="btn" style="margin-top:18px" href="#home">Shop again</a></section>`; scrollTo(0, 0) };
+onForm.ask = f => { f.innerHTML = `<h2>Request received</h2><p style="margin:12px 0">We will call you back during shop hours.</p>${demoNote('requests reach your WhatsApp')}` };
+$('.foot').innerHTML = footer(`<div><h3>Sabzi Gali</h3><p>Shop 6, Sadar Bazaar, Gurugram 122001</p></div><div><h3>Shop</h3><a href="#home">All groceries</a><br><a href="#delivery">Delivery areas</a></div><div><h3>Help</h3><a href="#contact">Contact us</a><p>7 am to 10 pm, every day</p></div>`);
+start(PAGES, () => change());
+}
+</script></body></html>

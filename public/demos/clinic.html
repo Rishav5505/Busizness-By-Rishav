@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muskaan Dental</title>
+<meta name="description" content="Family dental clinic. See treatments and prices, and book an appointment online.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--ink:#4a0c2b;--soft:#7b4a60;--line:#f3cfdb;--tint:#ffeaf0;--main:#7a1244;--hot:#ffd84d;--on-hot:#4a0c2b;--r:16px;--chip:24px;--head:Fredoka,system-ui,sans-serif;--text:Figtree,system-ui,sans-serif;--fieldline:#a9758b;--focus:#c2185b;--footbg:#4a0c2b}
+h1{font-weight:600;line-height:1}h2,h3{font-weight:600}.logo{font-weight:600}
+.hero{background:#fff url(img/clinic/hero.jpg) 100% 40%/cover}.hero .wrap{min-height:min(640px,78vh);display:grid;align-content:center;justify-items:start;padding-block:40px}.hero h1{font-size:clamp(2.4rem,5.4vw,4.4rem);max-width:9em}.hero p{font-size:1.2rem;margin:14px 0 22px;max-width:30ch}.room{width:100%;height:auto;border-radius:16px}
+@media(max-width:820px){.hero{background-size:auto 46%;background-position:42% 0;background-repeat:no-repeat}.hero .wrap{padding-top:calc(min(640px,78vh)*.56)}}
+@media(min-width:821px){.hero h1,.hero p{max-width:min(36vw,470px)}.hero .chips{max-width:36vw}}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 48px}
+.tr a{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none}.tr a:hover h3{text-decoration:underline}.tr p{color:var(--soft);font-size:.95rem}.tr strong{white-space:nowrap;text-align:right}
+.docs{background:#7a1244;color:#fff}.docs img{width:100%;height:auto;border-radius:16px}.docs li{padding:18px 0;border-bottom:1px solid #a8557a}.docs h3{font-size:1.5rem}.docs p{color:#ffd3e0}
+.steps{display:flex;gap:6px;margin-block:18px 26px}.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--main)}
+.opt{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:60px;padding:14px 18px;border:1.5px solid var(--fieldline);border-radius:16px;margin-bottom:10px;align-items:center}.opt:hover{background:var(--tint)}.opt[aria-pressed=true]{background:var(--main);color:#fff}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.day{border-radius:16px;line-height:1.2;padding:9px 15px}.day b{display:block}
+details{border-bottom:1px solid var(--line)}summary{padding:18px 0;font-weight:600;font-size:1.1rem;cursor:pointer}details p{padding-bottom:18px;max-width:66ch}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 44px}.info p{color:var(--soft);margin-top:4px}
+.sos{background:#ffd84d}.sos .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-block:26px}
+</style></head><body>
+<a class="skip" href="#book">Skip to booking</a>
+<header class="nav"><div class="wrap"><a class="logo" href="#home">Muskaan Dental</a><nav id="mn"><a href="#care">Treatments and prices</a><a href="#team">Our dentists</a><a href="#faq">Questions</a><a href="#contact">Find us</a></nav>
+<a class="btn" style="min-height:44px;padding:8px 18px" href="#book">Book</a><button class="ico burger" data-do="menu" aria-label="Menu" aria-controls="mn" aria-expanded="false"></button></div></header>
+<main id="app" tabindex="-1"></main><footer class="foot"></footer>
+<script src="kit.js"></script>
+<script>
+{
+$('.burger').innerHTML = ICON.menu;
+/* ---- Content ---- */
+const CARE = [['check', 'Check-up and X-ray', 'A full look at teeth and gums, with a plan', 300, '20 min'], ['clean', 'Cleaning and polish', 'Removes tartar and stains', 1000, '40 min'], ['fill', 'Tooth filling', 'Tooth-coloured, done in one visit', 900, '40 min'], ['root', 'Root canal', 'Treats an infected tooth so you can keep it', 4500, '60 min'], ['white', 'Teeth whitening', 'Done in the clinic in one sitting', 6500, '60 min'], ['brace', 'Braces and aligners', 'For children, teens and adults', 28000, '30 min'], ['implant', 'Dental implant', 'A fixed replacement for a missing tooth', 25000, '45 min'], ['kids', 'Kids dentistry', 'Gentle first visits, from age 2', 400, '30 min']].map(([k, name, note, price, time]) => ({ k, name, note, price, time }));
+const careList = () => `<div class="tr">${CARE.map((c, i) => `<a href="#book-${i}"><div><h3>${c.name}</h3><p>${c.note}</p></div><strong>from<br>${inr(c.price)}</strong></a>`).join('')}</div>`;
+const DOCS = [['Dr Asha Verma', 'Root canals and fillings'], ['Dr Rohan Mehta', 'Braces and aligners'], ['Dr Sana Khan', 'Children and first visits']];
+const docs = () => `<div class="split" style="align-items:center"><img src="img/clinic/care.jpg" alt="Dentists treating a patient" width="900" height="675" loading="lazy"><ul>${DOCS.map(([n, r]) => `<li><h3>${n}</h3><p>${r}</p></li>`).join('')}</ul></div>`;
+
+/* ---- Booking in four steps ---- */
+const DAYS = nextDays(8, 0), TIMES = ['10:00 am', '10:45 am', '11:30 am', '12:15 pm', '4:30 pm', '5:15 pm', '6:00 pm', '6:45 pm', '7:30 pm'];
+const B = { step: 1, c: null, d: DAYS[0].id, t: '', who: {} }; const dayOf = () => DAYS.find(d => d.id === B.d);
+const taken = i => (DAYS.findIndex(d => d.id === B.d) * 2 + i * 3) % 7 === 2;
+const recap = () => `<div class="box" style="margin-bottom:22px"><div class="sum"><span>Visit</span><strong>${CARE[B.c].name}</strong></div>${B.t ? `<div class="sum"><span>When</span><strong style="text-align:right">${dayOf().long}, ${B.t}</strong></div>` : ''}<div class="sum"><span>Price</span><strong>from ${inr(CARE[B.c].price)}</strong></div></div>`;
+const bookView = () => `<h1>${['What do you need?', 'Pick a day and time', 'Who is coming?'][B.step - 1]}</h1><div class="steps" role="img" aria-label="Step ${B.step} of 3">${[1, 2, 3].map(i => `<i class="${i <= B.step ? 'on' : ''}"></i>`).join('')}</div>` + [
+  () => CARE.map((c, i) => `<button class="opt" data-do="care" data-v="${i}" data-k="c${i}" aria-pressed="${B.c === i}"><span><strong>${c.name}</strong><br>${c.time}</span><span>from ${inr(c.price)}</span></button>`).join(''),
+  () => `${recap()}<p class="lab" style="margin-bottom:8px">Day</p><div class="chips">${DAYS.map(d => `<button class="chip day" data-do="day" data-v="${d.id}" data-k="${d.id}" aria-pressed="${B.d === d.id}"><b>${d.day}</b>${d.date}</button>`).join('')}</div><p class="lab" style="margin:22px 0 8px">Time</p><div class="slots">${TIMES.map((t, i) => taken(i) ? `<button class="chip" disabled style="opacity:.6;text-decoration:line-through;cursor:not-allowed" aria-label="${t}, taken">${t}</button>` : `<button class="chip" data-do="time" data-v="${t}" data-k="t${i}" aria-pressed="${B.t === t}">${t}</button>`).join('')}</div><button class="link" style="margin-top:20px" data-do="back" data-k="b">Change treatment</button>`,
+  () => `${recap()}<form id="appt" novalidate>${personFields()}${field('msg', 'Tell the dentist something (optional)', 'rows="3" placeholder="Pain on the left side since Monday"', 'textarea')}<button class="btn full">Confirm appointment</button></form><button class="link" style="margin-top:12px" data-do="back" data-k="b">Change time</button>`
+][B.step - 1]();
+const go = n => { B.step = n; redraw($('#bk'), bookView()); scrollTo(0, 0) };
+actions.care = b => { B.c = +b.dataset.v; go(2) }; actions.day = b => { B.d = b.dataset.v; B.t = ''; redraw($('#bk'), bookView()) }; actions.time = b => { B.t = b.dataset.v; go(3) }; actions.back = () => go(B.step - 1);
+
+const PAGES = {
+  home: () => `<section class="hero"><div class="wrap"><h1>Come in with a toothache, leave with a smile</h1><p>A calm family dental clinic with clear prices and evening appointments.</p><div class="chips"><a class="btn" href="#book">Book an appointment</a><a class="btn line" href="#care">See prices</a></div></div></section>
+  <section class="sec wrap"><div class="top"><h2>Treatments and prices</h2><p class="soft">Tap one to book it</p></div>${careList()}</section>
+  <section class="docs"><div class="wrap sec"><h2 style="margin-bottom:26px">Who will treat you</h2>${docs()}</div></section>
+  <section class="sec wrap info"><div><h3>You know the price first</h3><p>We write down the plan and the cost before any treatment starts.</p></div><div><h3>Clean every time</h3><p>Instruments are sterilised and sealed. We open the pack in front of you.</p></div><div><h3>Open after work</h3><p>Last appointment at 7:30 pm, Monday to Saturday.</p></div></section>
+  <section class="wrap" style="padding-bottom:clamp(40px,7vw,76px)"><img class="room" src="img/clinic/room.jpg" alt="Treatment room with a dental chair" width="1464" height="823" loading="lazy"></section>
+  <section class="sos"><div class="wrap"><div><h2>In pain right now?</h2><p>Call and we will try to see you today.</p></div><strong style="font-size:1.6rem">98765 43210</strong></div></section>`,
+  care: () => `<section class="sec wrap"><h1>Treatments and prices</h1><p style="margin:14px 0 24px;max-width:62ch">These are starting prices. Your dentist confirms the exact cost after a check-up.</p>${careList()}</section>`,
+  team: () => `<section class="docs"><div class="wrap sec"><h1 style="margin-bottom:28px">Our dentists</h1>${docs()}<a class="btn hot" style="margin-top:32px" href="#book">Book an appointment</a></div></section>`,
+  faq: () => `<section class="sec wrap" style="max-width:820px"><h1 style="margin-bottom:20px">Common questions</h1>${[['How often should I get a check-up?', 'Your dentist will suggest a gap that suits you. For many people it is every 6 to 12 months.'], ['Does a root canal hurt?', 'The area is numbed first, so most people feel pressure rather than pain. Some soreness for a few days after is common.'], ['Can I pay in parts?', 'Yes, for braces and implants. You pay an advance and the rest over your visits.'], ['What should I bring?', 'Any old X-rays or reports, and a list of medicines you take.'], ['What if I need to change my time?', 'Call or message us at least 3 hours before and we will move it.']].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`,
+  contact: () => `<section class="sec wrap split"><div><h1>Find the clinic</h1><div class="info" style="margin-top:24px;grid-template-columns:1fr"><div><h3>Address</h3><p>Second floor, 8 MG Road, Indore 452001. There is a lift and free parking.</p></div><div><h3>Timings</h3><p>Monday to Saturday, 10 am to 1 pm and 4:30 pm to 8 pm</p></div><div><h3>Phone and WhatsApp</h3><p>98765 43210</p></div></div></div><form class="box" id="ask" novalidate><h2 style="margin-bottom:14px">Request a call back</h2>${personFields()}${field('when', 'Best time to call', 'required', 'select', '<option value="">Choose a time</option><option>Morning</option><option>Afternoon</option><option>Evening</option>')}<button class="btn full">Request call</button></form></section>`,
+  book: i => { if (CARE[i] && i !== '') { B.c = +i; B.step = 2 } else if (B.c === null) B.step = 1; return `<section class="sec wrap" style="max-width:760px" id="bk">${bookView()}</section>` }
+};
+onForm.appt = (f, d) => { $('#app').innerHTML = `<section class="sec wrap done"><h1>Appointment booked</h1><p>See you soon, ${esc(d.name)}. Please come 10 minutes early.</p>${recap().replace('margin-bottom:22px', 'margin-block:22px')}${demoNote('you and your patient both get this on WhatsApp')}<a class="btn" style="margin-top:18px" href="#home">Back to home</a></section>`; Object.assign(B, { step: 1, c: null, t: '' }); scrollTo(0, 0) };
+onForm.ask = f => { f.innerHTML = `<h2>Request received</h2><p style="margin:12px 0">We will call you at the time you chose.</p>${demoNote('requests reach your WhatsApp')}` };
+$('.foot').innerHTML = footer(`<div><h3>Muskaan Dental</h3><p>Second floor, 8 MG Road, Indore 452001</p></div><div><h3>Clinic</h3><a href="#care">Treatments and prices</a><br><a href="#team">Our dentists</a></div><div><h3>Timings</h3><p>Monday to Saturday<br>10 am to 1 pm, 4:30 pm to 8 pm</p></div>`);
+start(PAGES);
+}
+</script></body></html>
