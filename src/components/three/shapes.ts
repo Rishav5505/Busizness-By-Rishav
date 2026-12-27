@@ -132,10 +132,27 @@ const build: Record<ShapeName, (n: number, put: Put, r: () => number) => void> =
   },
 };
 
+export type AnyShape = ShapeName | `word:${string}`;
+/** Any word, in any script the visitor's device can draw. The largest size that fits the number of blocks wins. */
+function word(text: string, n: number, put: Put) {
+  const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); if (!c) return;
+  let px: [number, number][] = [], best = px;
+  for (let size = 8; size <= 40; size++) {
+    const font = `800 ${size}px "Archivo Variable", Arial, "Noto Sans", sans-serif`; c.canvas.width = 900; c.canvas.height = 90; c.font = font; c.textBaseline = 'middle'; c.letterSpacing = '1px'; const w = Math.min(900, Math.ceil(c.measureText(text).width) + 8); c.fillText(text, 4, 45);
+    const d = c.getImageData(0, 0, w, 90).data; px = []; for (let i = 3; i < d.length; i += 4) if (d[i] > 125) px.push([(i >> 2) % w, Math.floor((i >> 2) / w)]);
+    if (px.length > n) break; best = px;
+  }
+  if (!best.length) return;
+  const xs = best.map(p => p[0]), ys = best.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), t = Math.min(...ys), u = Math.max(...ys), s = Math.min(4.9 / (b - a + 1), 1.7 / (u - t + 1)), deep = Math.min(4, Math.floor(n / best.length));
+  /* Columns first, so the word is written from left to right */
+  best.sort((p, q) => p[0] - q[0] || p[1] - q[1]).forEach(([x, y], i) => { for (let j = 0; j < deep; j++) put((x - (a + b) / 2) * s, ((t + u) / 2 - y) * s, (j - (deep - 1) / 2) * s, s * .9, s * .9, s * .9 * (deep === 1 ? 2.2 : 1), i % 6 === 0 ? 1 : .34); });
+}
+
 const cache = new Map<string, Float32Array>();
-export function shape(name: ShapeName, n: number): Float32Array {
+export function shape(name: AnyShape, n: number): Float32Array {
   const key = name + n, old = cache.get(key); if (old) return old;
   const out = new Float32Array(n * STRIDE); let i = 0; // blocks that a shape does not need stay at size 0
-  build[name](n, (x, y, z, w, h = w, d = w, g = 0) => { if (i < n) out.set([x, y, z, w, h, d, g], i++ * STRIDE); }, rand(7));
+  const put: Put = (x, y, z, w, h = w, d = w, g = 0) => { if (i < n) out.set([x, y, z, w, h, d, g], i++ * STRIDE); };
+  if (name.startsWith('word:')) { word(name.slice(5), n, put); if (cache.size > 60) cache.clear(); } else build[name as ShapeName](n, put, rand(7));
   cache.set(key, out); return out;
 }

@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Component, useEffect, useRef, useState, type RefObject } from 'react';
-import type { ShapeName } from './shapes';
+import type { AnyShape, ShapeName } from './shapes';
 
 const Blocks = dynamic(() => import('./Blocks'), { ssr: false });
 type Tier = 'off' | 'low' | 'high';
@@ -26,8 +26,8 @@ function tier(): Tier {
 }
 
 /** A still picture first. The 3D scene loads when it is near, fades in, and pauses when it is out of sight. */
-export function Scene({ shape, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
-  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier>('off'), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false);
+export function Scene({ shape, count, snap, fallback, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: AnyShape; count?: number; snap?: RefObject<(() => string) | null>; /** shown instead of the picture on devices without 3D */ fallback?: React.ReactNode; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
+  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier>('off'), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false), flat = near && t === 'off' && fallback;
   useEffect(() => {
     const el = box.current!; let seen = false;
     const sync = () => setLive(seen && !document.hidden);
@@ -39,8 +39,8 @@ export function Scene({ shape, progress, offset, dust, fill, className = '', pos
   }, []);
   return (
     <div ref={box} className={`scene ${ready ? 'scene-on' : ''} ${className}`} aria-hidden="true">
-      <img src={`/3d/${poster ?? shape}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />
-      {near && t !== 'off' && <Safe key={t} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} progress={progress} offset={offset} dust={dust} fill={fill} low={t === 'low'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
+      {flat ? flat : <img src={`/3d/${poster ?? (shape.startsWith('word:') ? 'hello' : shape)}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />}
+      {near && t !== 'off' && <Safe key={t} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} count={count} snap={snap} progress={progress} offset={offset} dust={dust} fill={fill} low={t === 'low'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
     </div>
   );
 }

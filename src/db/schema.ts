@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
@@ -96,6 +96,65 @@ export const subscribers = pgTable('subscribers', {
   createdAt: created(),
 });
 
+/** A private page for one client. Whoever has the link can open it. */
+export const rooms = pgTable('rooms', {
+  id: serial('id').primaryKey(),
+  token: text('token').notNull().unique(),
+  title: text('title').notNull(),
+  client: text('client').notNull(),
+  email: text('email').notNull().default(''),
+  summary: text('summary').notNull().default(''),
+  stage: integer('stage').notNull().default(0), // position in STEPS, src/content/rooms.ts
+  nextStep: text('next_step').notNull().default(''),
+  due: date('due'),
+  previewUrl: text('preview_url').notNull().default(''),
+  open: boolean('open').notNull().default(true),
+  createdAt: created(),
+});
+export const roomPosts = pgTable('room_posts', {
+  id: serial('id').primaryKey(),
+  roomId: integer('room_id').notNull().references(() => rooms.id, { onDelete: 'cascade' }),
+  fromClient: boolean('from_client').notNull().default(false),
+  body: text('body').notNull(),
+  createdAt: created(),
+}, t => [index('room_posts_room').on(t.roomId, t.createdAt)]);
+
+export const QUOTE_STATUSES = ['draft', 'sent', 'accepted', 'declined'] as const;
+export type QuoteLine = { name: string; cents: number };
+export const quotes = pgTable('quotes', {
+  id: serial('id').primaryKey(),
+  token: text('token').notNull().unique(),
+  roomId: integer('room_id').notNull().references(() => rooms.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  currency: text('currency').notNull().default('INR'),
+  lines: jsonb('lines').$type<QuoteLine[]>().notNull().default([]),
+  taxPercent: integer('tax_percent').notNull().default(0),
+  note: text('note').notNull().default(''),
+  validUntil: date('valid_until'),
+  status: text('status').$type<(typeof QUOTE_STATUSES)[number]>().notNull().default('draft'),
+  answeredBy: text('answered_by').notNull().default(''),
+  answeredAt: timestamp('answered_at', { withTimezone: true }),
+  createdAt: created(),
+}, t => [index('quotes_room').on(t.roomId)]);
+
+/** Written by the client in their own room. Shown on the site only after an admin approves it. */
+export const reviews = pgTable('reviews', {
+  id: serial('id').primaryKey(),
+  roomId: integer('room_id').notNull().unique().references(() => rooms.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  role: text('role').notNull().default(''),
+  quote: text('quote').notNull(),
+  approved: boolean('approved').notNull().default(false),
+  createdAt: created(),
+});
+
+/** Page views per day. Nothing about the visitor is stored. */
+export const views = pgTable('views', {
+  day: date('day').notNull(),
+  path: text('path').notNull(),
+  n: integer('n').notNull().default(1),
+}, t => [primaryKey({ columns: [t.day, t.path] })]);
+
 export const settings = pgTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull().default(''),
@@ -111,3 +170,7 @@ export type Project = typeof projects.$inferSelect;
 export type Enquiry = typeof enquiries.$inferSelect;
 export type Post = typeof posts.$inferSelect;
 export type Meeting = typeof meetings.$inferSelect;
+export type Room = typeof rooms.$inferSelect;
+export type RoomPost = typeof roomPosts.$inferSelect;
+export type Quote = typeof quotes.$inferSelect;
+export type Review = typeof reviews.$inferSelect;

@@ -11,9 +11,15 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 - **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
 - **Project planner:** visitors tap what they need, a 3D model grows with each part, and the plan is filled into the contact form
 - **Ask panel:** answers from the site's own services, questions and articles (Ctrl+K). It is a search, not a chatbot, so it needs no AI key
+- **Free website check** at `/check`: visitors type an address and get fourteen results in plain words. The server refuses private addresses, checks every redirect and keeps nothing
+- **Client rooms:** a private page for each client with progress, updates, messages, quotes and, once live, a review form. You manage them in `/admin/rooms`
+- **Quotes:** line items, tax, last day, online acceptance and a print version. An answered quote cannot be changed
+- **Reviews:** written by clients in their room and shown on the home page only after you approve them
+- **Your name in 3D** at `/play`: any word in blocks, ready models and a picture to save
+- **Visits:** page views per day in `/admin/visits`, without cookies and without storing anything about the visitor
 - **Look:** six typefaces and four light colours, chosen in `/admin/settings`. The default pairs heavy capitals (Archivo) with a fine serif (Playfair). Put `*stars*` around the words of a heading that should use the serif. Visitors can switch the light, and every 3D block follows
 - **Leads:** message, project and job application forms, a call calendar in the visitor's time zone, newsletter with confirmation, WhatsApp link, email alerts
-- **Admin panel** at `/admin`: enquiries, calls, blog, projects (with GitHub import), newsletter, settings
+- **Admin panel** at `/admin`: enquiries (with CSV export), clients, visits, calls, blog, projects (with GitHub import), newsletter, settings
 - **Seven demo websites** in `public/demos`, two of them in 3D
 
 ## Run it locally
@@ -89,6 +95,8 @@ The browser tests need `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and Chrome (`npx play
 | `src/app/(site)` | Public pages |
 | `src/app/admin` | Admin panel |
 | `src/app/actions.ts` | Forms, booking and newsletter on the server |
+| `src/lib/fetch-page.ts`, `src/lib/checkup.ts` | Website check: safe download and the rules |
+| `src/lib/rooms.ts`, `src/app/room-actions.ts` | Client rooms, quotes and reviews |
 | `src/lib/schemas.ts`, `src/lib/slots.ts` | Validation and call times |
 | `src/db`, `drizzle` | Tables, starting content and migrations |
 | `src/components/three` | The block engine and its shapes |

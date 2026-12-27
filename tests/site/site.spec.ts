@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/about', '/services', '/solutions', '/work', '/work/oasis', '/technologies', '/blog', '/blog/before-you-build-an-ai-assistant', '/careers', '/contact', '/privacy', '/terms'];
+const PAGES = ['/', '/about', '/services', '/solutions', '/work', '/work/oasis', '/technologies', '/check', '/play', '/blog', '/blog/before-you-build-an-ai-assistant', '/careers', '/contact', '/privacy', '/terms'];
 const human = (p: Page) => p.waitForTimeout(1700); // the forms ignore anything sent faster than a person can type
 const mail = () => `t${Date.now()}@example.com`;
 
@@ -41,7 +41,7 @@ test('newsletter: subscribe, confirm, leave', async ({ page: p }) => {
 async function signIn(p: Page) { await p.goto('/admin/login'); await p.fill('#email', process.env.ADMIN_EMAIL!); await p.fill('#password', process.env.ADMIN_PASSWORD!); await p.getByRole('button', { name: 'Sign in' }).click(); await expect(p.getByRole('heading', { name: 'Enquiries' })).toBeVisible(); }
 
 test('the admin panel is closed to strangers', async ({ page: p }) => {
-  for (const u of ['/admin', '/admin/projects', '/admin/projects/1', '/admin/blog', '/admin/blog/1', '/admin/meetings', '/admin/newsletter', '/admin/settings']) { await p.goto(u); expect(p.url(), u).toContain('/admin/login'); }
+  for (const u of ['/admin', '/admin/projects', '/admin/projects/1', '/admin/blog', '/admin/blog/1', '/admin/meetings', '/admin/newsletter', '/admin/settings', '/admin/rooms', '/admin/rooms/1', '/admin/visits', '/admin/export']) { await p.goto(u); expect(p.url(), u).toContain('/admin/login'); }
   await p.fill('#email', 'x@example.com'); await p.fill('#password', 'wrong password'); await p.getByRole('button', { name: 'Sign in' }).click(); await expect(p.getByText('do not match')).toBeVisible();
 });
 test('admin: article, project and settings reach the site', async ({ page: p }) => {

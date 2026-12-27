@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { MessageForm } from '@/components/Forms';
 import { Rise } from '@/components/fx';
+import { Checkup } from '@/components/Checkup';
 import { Cubes } from '@/components/Cubes';
 import { AgentDemo } from '@/components/home/AgentDemo';
 import { Belief } from '@/components/home/Belief';
@@ -12,6 +13,7 @@ import { ShapeList } from '@/components/home/ShapeList';
 import { Showcase } from '@/components/home/Showcase';
 import { Story } from '@/components/home/Story';
 import { WorldCall } from '@/components/home/WorldCall';
+import { WriteBlocks } from '@/components/WriteBlocks';
 import { Portals } from '@/components/Portals';
 import { Testimonials } from '@/components/Testimonials';
 import { Scene } from '@/components/three/Scene';
@@ -20,11 +22,12 @@ import { Button } from '@/components/ui/button';
 import { FAQ, SERVICES, SOLUTIONS } from '@/content/site';
 import { getProjects } from '@/lib/data';
 import { Steps } from '@/components/Mix';
+import { getReviews } from '@/lib/rooms';
 import { ldJson } from '@/lib/util';
 import { Mix } from '@/components/Mix';
 
 export default async function Home() {
-  const work = await getProjects(), real = work.filter(p => !p.isDemo), ring = work.filter(p => p.image).slice(0, 9).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image }));
+  const [work, reviews] = await Promise.all([getProjects(), getReviews()]), real = work.filter(p => !p.isDemo), ring = work.filter(p => p.image).slice(0, 9).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image }));
   return (<>
     <Story />
 
@@ -54,13 +57,15 @@ export default async function Home() {
 
     <Planner />
 
-    <Testimonials />
+    <section className="relative overflow-hidden bg-coal" id="check"><div className="absolute inset-0 bg-[radial-gradient(46%_80%_at_82%_44%,var(--g1),transparent_74%)]" /><div className="wrap sec relative"><Rise text="Is your website *working* for you?" className="h-lg max-w-[14ch]" /><p className="lead mt-5 mb-9">Type its address. You get fourteen checks in plain words.</p><Checkup /></div></section>
+
+    <Testimonials reviews={reviews} />
 
     <WorldCall />
 
     <div className="h-[clamp(70px,11vw,170px)]" /><div className="paper"><Steps className="text-night" /><section className="wrap sec grid gap-12 pb-[clamp(170px,22vw,340px)]! lg:grid-cols-[1fr_1.4fr]"><div className="lg:sticky lg:top-28 lg:self-start"><Rise text="*Questions* people ask first" className="h-lg" /><Scene shape="ask" className="mt-4 h-[74vw] max-h-[460px] lg:h-[52svh]" /></div><Accordion type="single" collapsible defaultValue="0">{FAQ.map(([q, a], i) => <AccordionItem key={q} value={String(i)}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}</Accordion></section><Steps className="-bottom-px! text-[#07080b]" /></div>
 
-    <section className="relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(50%_38%_at_24%_60%,var(--g2),transparent_72%),radial-gradient(50%_40%_at_50%_20%,var(--g1),transparent_75%)]" /><Cubes set="c" /><Scene shape="hello" className="h-[46vw] max-h-[620px] min-h-[200px]" /><p className="relative text-center text-[.98rem] text-soft">Tap it. It does not mind.</p><div className="wrap relative grid gap-14 pt-16 pb-[clamp(80px,10.5vw,160px)] lg:grid-cols-[1fr_1.1fr]"><div><Rise text="Let’s build something *useful*" className="h-lg max-w-[10ch]" /><p className="lead mt-7">Send a few lines or book a call. A person reads and answers every message.</p><div className="mt-9 flex flex-wrap gap-3"><Button asChild variant="light"><Link href="/contact#call">Book a call</Link></Button><Button asChild variant="line"><Link href="/contact">Full project form</Link></Button></div></div><div className="glass rounded-3xl p-6 sm:p-10"><MessageForm /></div></div></section>
+    <section className="relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(50%_38%_at_24%_60%,var(--g2),transparent_72%),radial-gradient(50%_40%_at_50%_20%,var(--g1),transparent_75%)]" /><Cubes set="c" /><div className="relative pt-10"><WriteBlocks /></div><div className="wrap relative grid gap-14 pt-16 pb-[clamp(80px,10.5vw,160px)] lg:grid-cols-[1fr_1.1fr]"><div><Rise text="Let’s build something *useful*" className="h-lg max-w-[10ch]" /><p className="lead mt-7">Send a few lines or book a call. A person reads and answers every message.</p><div className="mt-9 flex flex-wrap gap-3"><Button asChild variant="light"><Link href="/contact#call">Book a call</Link></Button><Button asChild variant="line"><Link href="/contact">Full project form</Link></Button></div></div><div className="glass rounded-3xl p-6 sm:p-10"><MessageForm /></div></div></section>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) }} />
   </>);
 }

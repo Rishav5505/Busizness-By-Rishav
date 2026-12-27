@@ -119,3 +119,5 @@
 /* The opening scene is tall only when scripts can drive it */
 .beat-later { display: none; }
 .js .story { height: 330svh; } .js .story .beat { position: absolute; inset: auto 0 max(5svh, 28px); display: block; opacity: 0; transform: translateY(40px); transition: opacity .45s, transform .8s var(--ease-glide); } .js .story .beat-on { opacity: 1; transform: none; } .js .story .beat:not(.beat-on) { pointer-events: none; }
+
+@media print { @page { margin: 14mm; } html, body, .grain { background: #fff !important; } .grain::after, .grain > header, .grain > footer, .cubes, .steps, .scene, .grain > button { display: none !important; } main { padding: 0 !important; } .paper, .sheet { background: #fff; padding: 0 !important; border-radius: 0 !important; } main > div, main > section { padding-top: 0 !important; background: none !important; } .report { --color-ink: #0a0c14; --color-soft: #474e60; --color-line: #0a0c1426; color: #0a0c14; margin: 0; } body:has(.report) main > section:not(:has(.report)) { display: none; } .report .h-lg, .report .h-lg * { color: #0a0c14 !important; } }

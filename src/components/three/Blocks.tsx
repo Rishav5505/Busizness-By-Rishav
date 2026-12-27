@@ -5,16 +5,17 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, PointLight, Quaternion, ShaderMaterial, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { currentLight, onLight } from '@/content/look';
-import { shape, STRIDE, type ShapeName } from './shapes';
+import { shape, STRIDE, type AnyShape, type ShapeName } from './shapes';
 
-export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
+export type BlocksProps = { shape: AnyShape; /** more blocks, for words */ count?: number; /** filled with a function that returns the scene as a picture */ snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
 /** Shapes with a front face the visitor. The rest turn slowly. */
 const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16, check: -.35, cap: -.4, car: -.55, bag: -.45, house: -.5, ask: -.35, book: -.3, letter: -.35 };
 /** How far a scene leans towards the visitor */
 const LEAN: Partial<Record<ShapeName, number>> = { cap: .3, car: .2, house: .16, wave: .52, gem: .1 };
 
-function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
-  const n = low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl } = useThree();
+function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
+  const name: ShapeName = wanted.startsWith('word:') ? 'hello' : wanted as ShapeName, n = count ? (low ? Math.round(count * .55) : count) : low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl, scene, invalidate } = useThree();
+  useEffect(() => { if (snap) snap.current = () => { gl.render(scene, camera); return gl.domElement.toDataURL('image/png'); }; }, [snap, gl, scene, camera]);
   const mesh = useMemo(() => {
     const g = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, .09), glow = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage), tint = new InstancedBufferAttribute(new Float32Array(n * 3), 3);
     g.setAttribute('aGlow', glow); g.setAttribute('aTint', tint);
@@ -30,8 +31,8 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, li
   useEffect(() => { const t = mesh.geometry.getAttribute('aTint'), a = new Color(light[3]), b = new Color(light[4]), c = new Color(); for (let i = 0; i < n; i++) { c.copy(a).lerp(b, (i * 0.618) % 1); t.setXYZ(i, c.r, c.g, c.b); } t.needsUpdate = true; }, [mesh, light, n]);
 
   /* Where the blocks are, where they came from and where they are going */
-  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
-  useEffect(() => { const r = run.current, next = shape(name, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; }, [name, n, calm]);
+  const run = useRef({ to: shape(wanted, n), from: shape(wanted, n).slice(), now: shape(wanted, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  useEffect(() => { const r = run.current, next = shape(wanted, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; invalidate(); }, [wanted, n, calm, invalidate]);
   useEffect(() => {
     if (calm) return;
     const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.hover = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
@@ -71,7 +72,7 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, li
     mesh.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
     if (lamp.current) lamp.current.intensity += ((name === 'core' ? 22 : name === 'network' ? 8 : 0) - lamp.current.intensity) * ease;
     if (++r.frames === 3) onReady?.();
-    if (calm && r.frames < 4) state.invalidate(); // a still scene draws only a few frames
+    if (calm && r.frames % 4) state.invalidate(); // a still scene draws only a few frames
     /* Under about 20 frames a second for half a second: tell the page, so it can use a lighter version */
     if (r.frames > 4 && !calm) { r.late = raw > .05 && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 12) onSlow?.(); }
   });

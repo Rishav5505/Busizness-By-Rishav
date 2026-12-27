@@ -1,0 +1,48 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function signIn(p: Page) { await p.goto('/admin/login'); await p.fill('#email', process.env.ADMIN_EMAIL!); await p.fill('#password', process.env.ADMIN_PASSWORD!); await p.getByRole('button', { name: 'Sign in' }).click(); await expect(p.getByRole('heading', { name: 'Enquiries' })).toBeVisible(); }
+
+test('client room: progress, messages, quote and review', async ({ page: p, browser }) => {
+  test.setTimeout(150_000); await signIn(p);
+  /* The admin opens a room and posts an update */
+  await p.goto('/admin/rooms/new'); await p.fill('#title', 'Test bakery site'); await p.fill('#client', 'Asha Test'); await p.selectOption('#stage', '1'); await p.fill('#previewUrl', 'http://bad.example'); await p.getByRole('button', { name: 'Open the room' }).click(); await expect(p.getByText('Links must start')).toBeVisible();
+  await p.fill('#previewUrl', ''); await p.getByRole('button', { name: 'Open the room' }).click(); await p.waitForURL(/rooms\/\d+$/);
+  const admin = p.url(), link = new URL(await p.getByLabel('Private link').first().inputValue()).pathname; expect(link).toMatch(/^\/room\/[\w-]{22}$/);
+  await p.fill('#body', 'The first screens are ready.'); await p.getByRole('button', { name: 'Post update' }).click(); await expect(p.locator('pre', { hasText: 'The first screens are ready.' })).toBeVisible();
+  /* A quote with a wrong price, then a right one */
+  const q = p.locator('details', { hasText: 'Write a new quote' }); await q.getByLabel('Title of the quote').fill('Website and shop'); await q.getByLabel('Line 1, work').fill('Design'); await q.getByLabel('Line 1, price').fill('abc'); await q.getByRole('button', { name: 'Save and send' }).click(); await expect(q.getByText('Check the price')).toBeVisible();
+  await q.getByLabel('Line 1, price').fill('40,000'); await q.getByRole('button', { name: 'Add a line' }).click(); await q.getByLabel('Line 2, work').fill('Build'); await q.getByLabel('Line 2, price').fill('60000.50'); await q.getByLabel('Tax in percent').fill('18'); await q.getByRole('button', { name: 'Save and send' }).click();
+  const row = p.locator('summary', { hasText: 'Website and shop' }); await expect(row).toContainText('Sent');
+  /* The client reads, writes and accepts */
+  const c = await browser.newPage(); await c.goto(link); await expect(c.getByRole('heading', { name: 'Test bakery site' })).toBeVisible(); await expect(c.locator('[aria-current=step]')).toContainText('Design'); await expect(c.getByText('The first screens are ready.')).toBeVisible();
+  expect(await c.locator('meta[name=robots]').first().getAttribute('content')).toContain('noindex'); await expect(c.getByText('How was it to work with us?')).toHaveCount(0);
+  await c.fill('#body', 'Please use <b>green</b>.'); await c.getByRole('button', { name: 'Send', exact: true }).click(); await expect(c.locator('li', { hasText: 'Please use <b>green</b>.' })).toBeVisible();
+  await c.getByRole('link', { name: 'Website and shop' }).click(); await c.waitForURL('**/quote/**'); await expect(c.locator('tfoot')).toContainText('1,18,000.59'); await c.getByRole('button', { name: 'Accept the quote' }).click(); await expect(c.getByText('Enter your full name')).toBeVisible();
+  await c.fill('#name', 'Asha Test'); await c.check('#agree'); await c.getByRole('button', { name: 'Accept the quote' }).click(); await expect(c.getByText('Accepted by Asha Test')).toBeVisible(); await expect(c.getByRole('button', { name: 'Accept the quote' })).toHaveCount(0);
+  await p.goto(admin); await expect(row).toContainText('Accepted'); await expect(p.locator('pre', { hasText: 'Please use <b>green</b>.' })).toBeVisible();
+  /* The project goes live, the client writes a review, the admin approves it */
+  await p.selectOption('#stage', '4'); await p.getByRole('button', { name: 'Save', exact: true }).click(); await p.reload(); await expect(p.locator('#stage')).toHaveValue('4');
+  const words = `They answered every question ${Date.now()}`; await c.goto(link); await c.fill('#quote', words); await c.getByRole('button', { name: 'Send review' }).click(); await expect(c.getByText('Tick the box')).toBeVisible(); await expect(c.locator('#quote')).toHaveValue(words);
+  await c.check('#agree'); await c.getByRole('button', { name: 'Send review' }).click(); await expect(c.getByText('We have your review').or(c.getByText('Thank you, Asha'))).toBeVisible();
+  await c.goto('/'); await expect(c.getByText(words)).toHaveCount(0);
+  await p.goto(admin); await p.getByRole('button', { name: 'Show on the website' }).click(); await expect(p.getByText('It is on your home page.')).toBeVisible(); await c.goto('/'); await expect(c.getByText(words)).toBeVisible();
+  /* A new link stops the old one, and deleting the room removes the review */
+  await p.getByRole('button', { name: 'Make a new link' }).click(); await expect.poll(async () => (await c.goto(link))?.status()).toBe(404);
+  await p.getByRole('button', { name: 'Delete this room' }).click(); await p.getByRole('button', { name: 'Yes, delete for ever' }).click(); await p.waitForURL('**/admin/rooms'); await c.goto('/'); await expect(c.getByText(words)).toHaveCount(0); await c.close();
+});
+
+test('website check refuses private addresses', async ({ page: p }) => {
+  test.setTimeout(120_000); await p.goto('/check');
+  for (const u of ['http://127.0.0.1:3000', 'http://169.254.169.254/latest/', 'http://localhost:3000/admin', 'nonsense', 'http://[::1]/', 'http://2130706433/']) {
+    await p.fill('#url', u); await p.getByRole('button', { name: 'Check it' }).click(); await expect(p.getByRole('button', { name: 'Check it' })).toBeEnabled({ timeout: 20_000 }); await expect(p.locator('#url-e'), u).toHaveText(/only check public|could not reach|Enter an address/); await expect(p.locator('.report')).toHaveCount(0);
+  }
+});
+
+test('project search, name in blocks, visits, export and app file', async ({ page: p, request, browser }) => {
+  await p.goto('/work'); await p.fill('#find', 'bike'); await expect(p.getByRole('status').filter({ hasText: /^\d+ projects?$/ })).toBeVisible(); await expect(p.getByRole('heading', { name: 'WavyGo' })).toBeVisible(); await p.fill('#find', 'zzzz'); await expect(p.getByText('Nothing matches')).toBeVisible(); await p.fill('#find', ''); await expect(p.getByRole('heading', { name: 'Concept demos' })).toBeVisible();
+  await p.goto('/play'); await p.fill('#word', 'Rishav'); await p.getByRole('button', { name: 'Rocket' }).click(); await expect(p.getByRole('button', { name: 'Rocket' })).toHaveAttribute('aria-pressed', 'true');
+  const m = await (await request.get('/manifest.webmanifest')).json(); expect(m.icons).toHaveLength(3); for (const i of m.icons) expect((await request.get(i.src)).status()).toBe(200);
+  const agent = 'Mozilla/5.0 (Windows NT 10.0) Chrome/140 Safari/537.36', v = await browser.newPage({ userAgent: agent }); await v.goto('/about'); await v.waitForTimeout(2600); await v.close(); expect((await request.post('/api/view', { data: '/not-a-page', headers: { 'user-agent': agent } })).status()).toBe(204);
+  await signIn(p); await p.goto('/admin/visits'); await expect(p.getByText('/about', { exact: true })).toBeVisible(); await expect(p.getByText('/not-a-page')).toHaveCount(0);
+  const f = await p.request.get('/admin/export'); expect(f.headers()['content-type']).toContain('text/csv'); expect(await f.text()).toContain('"Name"');
+});
