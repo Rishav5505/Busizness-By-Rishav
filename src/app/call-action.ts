@@ -17,7 +17,8 @@ async function reply(input: Turn, history: unknown): Promise<Reply | { error: st
   const got = turn.safeParse(input); if (!got.success) return { error: 'That did not work. Please say it again.' };
   try {
     if (!(await allow('call', 150, 60))) return { error: 'This was a long call. Please write to us instead, and a person will answer.' };
-    const t = got.data, [days, work, s] = await Promise.all([getOpenDays(), getProjects(), getSettings()]);
+    const t = got.data; if (/[\u0900-\u097f]{2}/.test(t.text)) t.lang = 'hi'; // she follows a caller who changes to Hindi
+    const [days, work, s] = await Promise.all([getOpenDays(), getProjects(), getSettings()]);
     const w: World = { now: new Date(), days, entries: FIXED, brand: s.brand, projects: work.map(({ slug, title, kind, summary, features, image }) => ({ slug, title, kind, summary, features, image })) };
     const plain = answer(t, w); if (t.draft.task || plain.end || plain.lang !== t.lang) return plain;
     const world = async () => plain.unsure && asksWorld(clean(t.text)) ? (await lookUp(t.text, t.lang)) ?? plain : plain;

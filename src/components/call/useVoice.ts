@@ -30,6 +30,7 @@ export const pieces = (s: string) => (s.match(/[^.!?।]+[.!?।]*(?:\s|$)|.+/g)
 let speaker: HTMLAudioElement | null = null, bell: AudioContext | null = null;
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 export function prime() { if ('AudioContext' in window) { try { bell ??= new AudioContext(); bell.resume().catch(() => {}); } catch { /* no sound */ } } speaker ??= new Audio(); speaker.src = SILENCE; speaker.play().catch(() => {}); if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+export const audio = () => bell;
 /** Two soft rings, made in the browser */
 export function ringTone(on: boolean) {
   if (!on || !bell) return; try { const a = bell, out = a.createGain(); out.gain.value = .07; out.connect(a.destination);
