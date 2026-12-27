@@ -8,7 +8,7 @@ import { PANEL, tell, type Line } from '@/lib/call/brain';
 import type { Card, Draft, Lang, Reply, Turn } from '@/lib/call/types';
 import { cn } from '@/lib/cn';
 import { Button } from '../ui/button';
-import { Riya } from './Riya';
+import { VoiceOrb } from './VoiceOrb';
 import { canHear, prime, ringTone, useVoice } from './useVoice';
 
 export type CallTurn = (t: Turn, history: { from: 'you' | 'ai'; text: string }[]) => Promise<Reply | { error: string }>;
@@ -62,7 +62,7 @@ export function CallPanel({ hello, turn, asks, privacy = true }: { hello: Line; 
   const stop = () => { clearTimeout(ring.current); setRinging(false); now.current.live = false; hush(); deaf(); setLive(false); setBusy(false); };
   const poke = () => { if (!live || busy || ringing) return; if (voice.talking) hush(); if (mic) listen(lang); };
   const mood = !live ? 'idle' : busy ? 'thinking' : voice.talking ? 'speaking' : voice.hearing ? 'listening' : 'idle', zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const status = !live ? secs ? 'Call ended' : 'Ready' : ringing ? 'Ringing' : busy ? 'Thinking' : voice.talking ? 'Speaking. Tap her to interrupt' : voice.hearing ? 'Listening' : voice.trouble === 'blocked' ? 'No microphone' : !mic ? 'Microphone off. Please type' : 'Tap her and speak';
+  const status = !live ? secs ? 'Call ended' : 'Ready' : ringing ? 'Ringing' : busy ? 'Thinking' : voice.talking ? 'Speaking. Tap to interrupt' : voice.hearing ? 'Listening' : voice.trouble === 'blocked' ? 'No microphone' : !mic ? 'Microphone off. Please type' : 'Tap the ball and speak';
   const nice = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: zone, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }), round = 'grid size-14 place-items-center rounded-2xl transition-colors';
   const card = (c: Card, fresh: boolean) => c.kind === 'projects' ? <div className="mt-3 grid grid-cols-2 gap-2.5">{c.items.map(p => <Link key={p.slug} href={`/work/${p.slug}`} target="_blank" className="group overflow-hidden rounded-xl border border-line bg-night">{p.image && <img src={p.image} alt="" width={1920} height={1200} className="aspect-16/10 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />}<span className="block px-3 py-2.5 leading-tight font-[600]">{p.title}<span className="block text-[.9rem] font-[400] text-soft">{p.kind}</span></span></Link>)}</div>
     : c.kind === 'link' ? <Link href={c.href} target="_blank" className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-4 py-2 hover:bg-ink/8">{c.title}<ArrowUpRight className="size-5 shrink-0 text-soft" aria-hidden="true" /></Link>
@@ -70,7 +70,7 @@ export function CallPanel({ hello, turn, asks, privacy = true }: { hello: Line; 
     : <div className="mt-3 rounded-xl border border-line p-4"><p className="font-[620]">{c.title}</p><dl className="mt-2 grid gap-2.5">{c.rows.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd className="text-[.95rem] text-soft">{b}</dd></div>)}</dl><Link href={c.href} target="_blank" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">Open all<ArrowUpRight className="size-4.5" aria-hidden="true" /></Link></div>;
 
   return (
-    <div className="call glass"><div className="call-her"><button type="button" onClick={live ? poke : () => begin(lang)} className="block size-full" aria-label={live ? 'Interrupt her and speak' : 'Start the call'}><Riya mood={mood} /></button>
+    <div className="call glass"><div className="call-orb"><button type="button" onClick={live ? poke : () => begin(lang)} className="block size-full" aria-label={live ? 'Interrupt and speak' : 'Start the call'}><VoiceOrb mood={mood} /></button>
       <p className="call-status" role="status"><span className={cn('size-2.5 rounded-full', live ? 'bg-good' : 'bg-ink/40')} />{status}{live && <span className="text-soft tabular-nums">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span>}</p></div>
       <div className="flex min-w-0 flex-col">
         {!live && !log.length ? <div className="my-auto p-6 sm:p-10"><p className="h-md">Hello, I am Riya</p><p className="mt-3 max-w-[40ch] text-soft">An AI assistant, not a person. Call me and talk about your project, or about anything else.</p><div className="mt-7 grid gap-3 sm:grid-cols-2"><Button type="button" onClick={() => begin('en')}><Phone aria-hidden="true" />Call in English</Button><Button type="button" variant="light" onClick={() => begin('hi')}><Phone aria-hidden="true" />Hindi mein call</Button></div>{!hears && <p className="mt-5 text-soft">This browser cannot listen, so you type and she speaks. Chrome, Edge and Safari can listen.</p>}{privacy && <p className="mt-6 text-[.93rem] text-soft">Your browser turns your voice into text, and may use its maker’s servers for that. We do not record the call. <Link href="/privacy" className="underline underline-offset-4">Privacy</Link></p>}</div>
