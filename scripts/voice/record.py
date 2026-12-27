@@ -1,4 +1,4 @@
-"""Records Riya's fixed lines with Kokoro, a free voice model (Apache 2.0).
+"""Records Shruti's fixed lines with Kokoro, a free voice model (Apache 2.0).
 
   1. Download and unpack kokoro-multi-lang-v1_0.tar.bz2 from github.com/k2-fsa/sherpa-onnx/releases (tag tts-models)
   2. pip install numpy onnxruntime phonemizer-fork espeakng-loader regex && pip install --no-deps misaki
@@ -21,7 +21,7 @@ tokens = {(k or ' '): int(i) for k, i in (l.rstrip('\n').rsplit(' ', 1) for l in
 spell = {'hi': espeak.EspeakG2P(language='hi'), 'en': espeak.EspeakG2P(language='en-us')}
 VOICE = {'hi': voices[31], 'en': voices[3] * .7 + voices[2] * .3}  # hf_alpha; af_heart with a little af_bella
 SPEED = {'hi': .94, 'en': .95}
-SAY = [('Riya', 'Reeya'), (' AI ', ' A.I. '), ('3D', 'three D'), ('एआई', 'ए आई')]
+SAY = [('Shruti', 'Shrooti'), (' AI ', ' A.I. '), ('3D', 'three D'), ('एआई', 'ए आई')]
 
 def speak(text, lang):
     for a, b in SAY: text = text.replace(a, b)

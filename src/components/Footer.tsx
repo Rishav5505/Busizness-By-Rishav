@@ -8,7 +8,7 @@ import { Subscribe } from './Forms';
 import { Mix, Steps } from './Mix';
 import { LightSwitch } from './LightSwitch';
 
-const COLS = [['Company', [['/about', 'About'], ['/careers', 'Careers'], ['/blog', 'Blog'], ['/contact', 'Contact']]], ['What we do', [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies']]], ['Free tools', [['/check', 'Website check'], ['/#planner', 'Project planner'], ['/call', 'Call our AI'], ['/play', 'Your name in 3D']]]] as const;
+const COLS = [['Company', [['/about', 'About'], ['/careers', 'Careers'], ['/blog', 'Blog'], ['/contact', 'Contact']]], ['What we do', [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies']]], ['Free tools', [['/check', 'Website check'], ['/#planner', 'Project planner'], ['/call', 'Call Shruti'], ['/play', 'Your name in 3D']]]] as const;
 export function Footer({ s }: { s: Settings }) {
   const reach = [s.email && [`mailto:${s.email}`, s.email], s.phone && [`tel:${s.phone.replace(/[^\d+]/g, '')}`, s.phone], s.whatsapp && [waLink(s.whatsapp, `Hello ${s.brand}, I would like to talk about a project.`), 'WhatsApp'], s.linkedin && [s.linkedin, 'LinkedIn'], s.github && [s.github, 'GitHub'], s.instagram && [s.instagram, 'Instagram']].filter(Boolean) as [string, string][];
   return (

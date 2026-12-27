@@ -4,7 +4,7 @@ import { chat } from './chat';
 import { clean, findDay, findEmail, findName, findTime, findUrl, has, localDay, matchSlots } from './words';
 
 /** Her name. The Hindi greeting below spells it in Devanagari. */
-export const AI_NAME = 'Riya';
+export const AI_NAME = 'Shruti';
 /** English, Hindi in Roman letters, Hindi in Devanagari. The fourth part is what she says in English when that differs from the text on the screen.
  * Spoken lines stay free of names, dates and numbers where possible, because those lines are recorded in a natural voice (npm run voice). */
 export type Line = readonly [en: string, roman: string, hindi: string, spoken?: string];
@@ -26,7 +26,7 @@ const KNOWN: [string, Line, string][] = [
 const EMPTY: Draft = {};
 const say = (l: Line, lang: Lang, draft: Draft, more: Partial<Reply> = {}): Reply => ({ ...tell(l, lang), draft, ...more });
 
-export const HELLO = (brand: string): Line => [`Hello, I am ${AI_NAME}, the AI assistant of ${brand}. I am a computer, not a person. I can book a call, take a message, check your website or show our work. We can also just talk. What is on your mind?`, `Namaste, main ${AI_NAME} hoon, ${brand} ki AI assistant. Main computer hoon, insaan nahi. Main call book kar sakti hoon, message le sakti hoon, aapki website check kar sakti hoon ya hamara kaam dikha sakti hoon. Aap mujhse aam baatein bhi kar sakte hain. Bataiye?`, `नमस्ते, मैं रिया हूँ, एआई असिस्टेंट। बताइए, मैं आपकी क्या मदद कर सकती हूँ?`, 'Hello, this is Riya, an AI assistant. How can I help you today?'];
+export const HELLO = (brand: string): Line => [`Hello, I am ${AI_NAME} from ${brand}. I can book a call, take a message, check your website or show our work. We can also just talk. How can I help you today?`, `Namaste, main ${AI_NAME} hoon, ${brand} se. Main call book kar sakti hoon, message le sakti hoon, aapki website check kar sakti hoon ya hamara kaam dikha sakti hoon. Bataiye, main aapki kya madad kar sakti hoon?`, 'नमस्ते, मैं श्रुति हूँ। बताइए, मैं आपकी क्या मदद कर सकती हूँ?', 'Hello, this is Shruti. How can I help you today?'];
 
 const when = (iso: string, zone: string, lang: Lang) => new Date(iso).toLocaleString(lang === 'hi' ? 'hi-IN-u-nu-latn' : 'en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
 const slotsOn = (w: World, day: string, zone: string) => w.days.flatMap(d => d.slots).filter(s => localDay(s, zone) === day);

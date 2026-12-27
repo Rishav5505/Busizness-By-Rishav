@@ -26,7 +26,7 @@ export function Ask({ more }: { more: Entry[] }) {
         {rest.length > 0 && <ul className="mt-2">{rest.map(e => <li key={e.title + e.href}><Link href={e.href} onClick={close} className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 hover:bg-ink/8">{e.title}<ArrowUpRight className="size-4.5 shrink-0 text-soft" aria-hidden="true" /></Link></li>)}</ul>}
         {q.trim().length > 1 && !best && <p className="rounded-2xl bg-ink/8 p-5 text-soft">We have no ready answer for that. Send it to us and a person will reply by email.</p>}
       </div>
-      <div className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-3"><Button asChild size="md" variant="light"><Link href="/call" onClick={close}><Phone aria-hidden="true" />Call our AI</Link></Button><Button asChild size="md"><Link href="/contact" onClick={close}>Write to us</Link></Button><Button asChild size="md" variant="line"><Link href="/contact#call" onClick={close}>Book a call</Link></Button></div>
+      <div className="mt-4 grid gap-2 border-t border-line pt-4 sm:grid-cols-3"><Button asChild size="md" variant="light"><Link href="/call" onClick={close}><Phone aria-hidden="true" />Call Shruti</Link></Button><Button asChild size="md"><Link href="/contact" onClick={close}>Write to us</Link></Button><Button asChild size="md" variant="line"><Link href="/contact#call" onClick={close}>Book a call</Link></Button></div>
     </div></dialog>
   </>);
 }
