@@ -4,7 +4,7 @@ import type { ShapeName } from '@/components/three/shapes';
 export const BRAND = 'Rishav Labs'; // working name: change it in /admin/settings
 export const TAGLINE = 'AI, software and 3D web engineering';
 
-export const STATEMENT = 'Good software feels simple. It gets that way when the people who build it listen first, test early and keep only what helps.';
+export const STATEMENT = 'Good *software* feels simple. It gets that way when the people who build it *listen* first, *test* early and keep only what *helps.*';
 
 export const NAV = [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies'], ['/blog', 'Blog'], ['/about', 'About']] as const;
 

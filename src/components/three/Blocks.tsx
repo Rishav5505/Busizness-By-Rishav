@@ -46,7 +46,8 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, li
     /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
     camera.position.set(Math.sin(p * 2.4) * 1.5 * (1 - p), .5 + Math.sin(p * Math.PI) * 1.1 - r.py * .15, (7.3 + Math.sin(p * Math.PI) * 1.2) * fit); camera.lookAt(0, 0, 0);
     const turn = front !== undefined ? front + r.px * .22 + Math.sin(time * .4) * .06 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .1 + r.px * .3, tilt = front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
-    g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.position.set(offset[0] * (wide > 1 ? 1 : 0), offset[1] + (name === 'rocket' && !calm ? Math.sin(time * 1.3) * .1 : 0), 0);
+    g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); const glide = calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3), ox = offset[0] * (wide > 1 ? 1 : 0), oy = (wide > 1 ? offset[1] : Math.min(offset[1], .28)) + (name === 'rocket' && !calm ? Math.sin(time * 1.3) * .1 : 0);
+    g.position.set(g.position.x + (ox - g.position.x) * glide, g.position.y + (oy - g.position.y) * glide, 0);
     r.hit = Math.min(r.hit + dt, 9); const wave = r.hit < 2.4 ? Math.exp(-r.hit * 2.1) * Math.sin(Math.min(r.hit * 7, Math.PI / 2)) : 0;
 
     /* Blocks near the pointer move out of its way */

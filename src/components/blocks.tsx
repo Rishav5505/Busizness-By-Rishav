@@ -12,12 +12,12 @@ export function PageHead({ title, text, shape, children }: { title: string; text
   return (
     <section className="relative overflow-hidden pt-36 pb-16 sm:pt-52 sm:pb-24"><div className="absolute inset-0 bg-[radial-gradient(50%_70%_at_78%_30%,var(--g1),transparent_72%)]" />
       {shape && <Scene shape={shape} className="absolute inset-y-0 right-[-8%] w-[58%] max-lg:hidden" />}
-      <div className="wrap relative"><Rise as="h1" text={title} now className="h-page max-w-[11ch]" /><p className="lead mt-7 max-w-[42ch]">{text}</p>{children && <div className="mt-9">{children}</div>}</div></section>
+      <div className="wrap relative"><Rise as="h1" text={title} now className="h-page max-w-[12ch]" /><p className="lead mt-7 max-w-[42ch]">{text}</p>{children && <div className="mt-9">{children}</div>}</div></section>
   );
 }
-export function Ask({ title = 'Have a project in mind?', text = 'Tell us about it. You get a straight answer on whether we can help, and a written plan if we can.' }: { title?: string; text?: string }) {
+export function Ask({ title = 'Have a *project* in mind?', text = 'Tell us about it. You get a straight answer on whether we can help, and a written plan if we can.' }: { title?: string; text?: string }) {
   return (
-    <section className="relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_50%_110%,var(--g2),transparent_70%)]" /><div className="wrap sec relative text-center"><Rise text={title} className="h-lg mx-auto max-w-[14ch]" /><p className="lead mx-auto mt-7">{text}</p><div className="mt-10 flex flex-wrap justify-center gap-3"><Magnetic><Button asChild variant="light"><Link href="/contact">Start a project<ArrowRight aria-hidden="true" /></Link></Button></Magnetic><Magnetic><Button asChild variant="line"><Link href="/contact#call">Book a call</Link></Button></Magnetic></div></div></section>
+    <section className="relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(60%_48%_at_50%_50%,var(--g1),transparent_70%)]" /><div className="wrap sec relative text-center"><Rise text={title} className="h-lg mx-auto max-w-[14ch]" /><p className="lead mx-auto mt-7">{text}</p><div className="mt-10 flex flex-wrap justify-center gap-3"><Magnetic><Button asChild variant="light"><Link href="/contact">Start a project<ArrowRight aria-hidden="true" /></Link></Button></Magnetic><Magnetic><Button asChild variant="line"><Link href="/contact#call">Book a call</Link></Button></Magnetic></div></div></section>
   );
 }
 export function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {

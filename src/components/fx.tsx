@@ -3,11 +3,12 @@ import { motion, useInView, useMotionTemplate, useMotionValue, useReducedMotion,
 import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
+import { split } from './Mix';
 
-/** A heading whose words rise into place when it comes into view */
+/** A heading whose words are uncovered by a bar of light when it comes into view */
 export function Rise({ text, as: T = 'h2', className, now }: { text: string; as?: 'h1' | 'h2' | 'p'; className?: string; now?: boolean }) {
   const ref = useRef<HTMLHeadingElement>(null), seen = useInView(ref, { once: true, margin: '0px 0px -12% 0px' });
-  return <T ref={ref} className={cn(now ? 'rise-now' : 'rise', seen && 'in', className)}>{text.split(' ').map((w, i) => <Fragment key={i}><span style={{ '--i': i } as React.CSSProperties}><span>{w}</span></span>{' '}</Fragment>)}</T>;
+  return <T ref={ref} className={cn(now ? 'rise-now' : 'rise', seen && 'in', className)}>{split(text).map(({ word, alt }, i) => <Fragment key={i}><span style={{ '--i': i } as React.CSSProperties}><span className={alt ? 'alt' : undefined}>{word}</span></span>{' '}</Fragment>)}</T>;
 }
 
 /** Pulls its child gently towards the pointer */

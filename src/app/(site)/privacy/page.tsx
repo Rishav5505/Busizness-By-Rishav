@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { getSettings } from '@/lib/data';
+import { Mix } from '@/components/Mix';
 
 export const metadata: Metadata = { title: 'Privacy policy', description: 'What this website stores, why, for how long, and how to have it removed.', alternates: { canonical: '/privacy' } };
 export default async function Privacy() {
   const { brand, email } = await getSettings();
-  return <article className="wrap max-w-[820px]! pt-36 pb-28 sm:pt-52"><h1 className="h-page">Privacy policy</h1><p className="lead mt-6">Last updated 27 December 2026</p><div className="prose mt-12 max-w-none">
+  return <article className="wrap max-w-[820px]! pt-36 pb-28 sm:pt-52"><h1 className="h-page"><Mix>Privacy policy</Mix></h1><p className="lead mt-6">Last updated 27 December 2026</p><div className="prose mt-12 max-w-none">
     <h2>What we store</h2><ul><li>Forms: the details you type, such as name, email, phone, company and message.</li><li>Calls: your name, email, time zone, topic and the time you chose.</li><li>Newsletter: your email address and whether you confirmed it.</li></ul>
     <h2>Why</h2><p>{brand} uses these details to reply to you, prepare a proposal, hold the call you booked or send the articles you asked for. We do not sell them and we do not use them for advertising.</p>
     <h2>Who can see them</h2><p>Our team, and the companies that host this website, its database and its email. They process the data on our behalf.</p>

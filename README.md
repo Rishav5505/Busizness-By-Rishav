@@ -11,7 +11,7 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 - **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
 - **Project planner:** visitors tap what they need, a 3D model grows with each part, and the plan is filled into the contact form
 - **Ask panel:** answers from the site's own services, questions and articles (Ctrl+K). It is a search, not a chatbot, so it needs no AI key
-- **Look:** five typefaces and four light colours, chosen in `/admin/settings`. Visitors can switch the light, and every 3D block follows
+- **Look:** six typefaces and four light colours, chosen in `/admin/settings`. The default pairs heavy capitals (Archivo) with a fine serif (Playfair). Put `*stars*` around the words of a heading that should use the serif. Visitors can switch the light, and every 3D block follows
 - **Leads:** message, project and job application forms, a call calendar in the visitor's time zone, newsletter with confirmation, WhatsApp link, email alerts
 - **Admin panel** at `/admin`: enquiries, calls, blog, projects (with GitHub import), newsletter, settings
 - **Seven demo websites** in `public/demos`, two of them in 3D

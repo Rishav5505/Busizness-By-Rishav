@@ -9,7 +9,7 @@ import { freeSlots } from '@/lib/slots';
 export const SETTING_KEYS = ['brand', 'email', 'phone', 'whatsapp', 'address', 'booking', 'linkedin', 'github', 'instagram', 'typeface', 'light'] as const;
 export type Settings = Record<(typeof SETTING_KEYS)[number], string>;
 
-const DEFAULTS: Partial<Settings> = { brand: BRAND, typeface: 'clean', light: 'blue' };
+const DEFAULTS: Partial<Settings> = { brand: BRAND, typeface: 'mixed', light: 'blue' };
 /* Public pages read through this cache. Saving in /admin clears the matching tag. */
 export const getSettings = unstable_cache(async (): Promise<Settings> => {
   const v = Object.fromEntries((await (await getDb()).select().from(settings)).map(r => [r.key, r.value]));

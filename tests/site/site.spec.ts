@@ -82,5 +82,5 @@ test('light and typeface', async ({ page: p }) => {
   const blue = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-blue').trim());
   await p.goto('/'); expect(await p.evaluate(() => getComputedStyle(document.body).opacity)).toBe('1'); const was = await blue(); await p.locator('.story').getByRole('button', { name: 'Green' }).click(); expect(await blue()).not.toBe(was); await p.reload(); expect(await blue()).not.toBe(was);
   await signIn(p); await p.goto('/admin/settings'); await p.locator('[name=typeface][value=classic]').check(); await p.getByRole('button', { name: 'Save details' }).click(); await expect(p.getByText('Saved', { exact: true })).toBeVisible(); await p.goto('/about'); expect(await p.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toContain('Fraunces');
-  await p.goto('/admin/settings'); await p.locator('[name=typeface][value=clean]').check(); await p.getByRole('button', { name: 'Save details' }).click(); await expect(p.getByText('Saved', { exact: true })).toBeVisible();
+  await p.goto('/admin/settings'); await p.locator('[name=typeface][value=mixed]').check(); await p.getByRole('button', { name: 'Save details' }).click(); await expect(p.getByText('Saved', { exact: true })).toBeVisible();
 });
