@@ -67,6 +67,7 @@ test('a spoken call books a real slot, and a yes is needed first', async ({ page
   await p.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>; w.SpeechSynthesisUtterance = function (this: { text: string }, text: string) { this.text = text; };
     Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], cancel() {}, speak(u: { onstart?: () => void; onend?: () => void }) { setTimeout(() => { u.onstart?.(); u.onend?.(); }, 30); } } });
+    HTMLMediaElement.prototype.play = async function () { setTimeout(() => this.onended?.(new Event('ended')), 40); };
     w.SpeechRecognition = w.webkitSpeechRecognition = function (this: { start(): void; abort(): void }) { w.ear = this; this.start = () => { document.documentElement.dataset.mic = 'on'; }; this.abort = () => { document.documentElement.dataset.mic = 'off'; }; };
   });
   const say = async (t: string) => { await expect(p.locator('html')).toHaveAttribute('data-mic', 'on'); await p.evaluate(x => { document.documentElement.dataset.mic = 'off'; const e = (window as unknown as { ear: { onresult(e: unknown): void; onend(): void } }).ear, r = Object.assign([{ transcript: x }], { isFinal: true }); e.onresult({ results: [r], resultIndex: 0 }); e.onend(); }, t); };
@@ -74,6 +75,12 @@ test('a spoken call books a real slot, and a yes is needed first', async ({ page
   const slot = p.locator('.call-log button').first(), time = await slot.innerText(); await slot.click(); await expect(p.getByText('What is your name?')).toBeVisible(); await say('my name is Voice Tester'); await expect(p.getByText('Please type your email')).toBeVisible();
   await p.getByLabel('Type instead of speaking').fill('voice@example.com'); await p.keyboard.press('Enter'); await expect(p.getByRole('button', { name: 'Yes, book it' })).toBeVisible(); await expect(p.locator('.call-log dd').filter({ hasText: time })).toBeVisible();
   await say('yes'); await expect(p.getByText(/Booked for/)).toBeVisible(); await p.getByRole('button', { name: 'End the call' }).click(); await expect(p.getByRole('button', { name: 'Call again' })).toBeVisible();
+});
+
+test('her fixed lines are recorded, and a blocked microphone is explained', async ({ page: p }) => {
+  await p.addInitScript(() => { const w = window as unknown as Record<string, unknown>; w.SpeechRecognition = w.webkitSpeechRecognition = function (this: { onerror(e: { error: string }): void; start(): void; abort(): void }) { this.start = () => { setTimeout(() => this.onerror({ error: 'not-allowed' }), 20); }; this.abort = () => {}; }; HTMLMediaElement.prototype.play = async function () { ((w.played ??= []) as string[]).push(this.src); setTimeout(() => this.onended?.(new Event('ended')), 60); }; });
+  await p.goto('/call'); await p.getByRole('button', { name: 'Hindi mein call' }).click(); await expect(p.getByText('I cannot hear you')).toBeVisible(); const src = (await p.evaluate(() => (window as unknown as { played: string[] }).played)).find(x => x.includes('/voice/'))!;
+  const r = await p.request.get(src); expect(r.status()).toBe(200); expect(r.headers()['content-type']).toContain('audio'); expect((await p.request.post('/api/voice', { data: { text: 'Read this for free', n: 0, sign: 'x' } })).status()).toBe(404);
 });
 
 test('the admin assistant is private and changes a status only after a yes', async ({ page: p }) => {

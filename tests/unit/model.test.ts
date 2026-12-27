@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chat, sum } from '@/lib/call/chat';
-import { think } from '@/lib/call/model';
+import { isSigned, signVoice, talk, think } from '@/lib/call/model';
 import { lookUp, subject } from '@/lib/call/wiki';
 
 const w = { now: new Date(), days: [], entries: [{ title: 'Price', text: 'After the first call.', href: '/' }], projects: [], brand: 'Test Labs' };
@@ -18,3 +18,4 @@ describe('questions about the world', () => {
   it('stays quiet when nothing is found', async () => { vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) }))); expect(await lookUp('who is zzzz', 'en')).toBeNull(); });
 });
 it('does sums and small talk without a model', () => { const now = new Date('2026-12-28T04:00:00Z'), z = 'Asia/Kolkata'; expect(sum('12 times 8')).toBe('96'); expect(sum('what is 20 percent of 500')).toBe('100'); expect(sum('5 / 0')).toBeUndefined(); expect(chat('what time is it', now, z)?.[0]).toContain('9:30'); expect(chat('kaisi ho', now, z)?.[1]).toContain('badhiya'); expect(chat('i need a shop', now, z)).toBeUndefined(); });
+it('signs what the voice may read, and makes a playable file', async () => { vi.stubEnv('GEMINI_API_KEY', 'k'); const s = signVoice('hello')!; expect(isSigned('hello', s)).toBe(true); expect(isSigned('other', s)).toBe(false); vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ steps: [{ content: [{ type: 'audio', data: Buffer.alloc(8).toString('base64') }] }] }) }))); const b = (await talk('hello'))!; expect(b.subarray(0, 4).toString()).toBe('RIFF'); expect(b.length).toBe(52); vi.stubEnv('GEMINI_API_KEY', ''); expect(isSigned('hello', s)).toBe(false); });

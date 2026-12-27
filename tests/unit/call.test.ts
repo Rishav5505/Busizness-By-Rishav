@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { recording } from '@/lib/call/recorded';
+import { fixedLines } from '@/lib/call/script';
 import { FIXED } from '@/content/answers';
 import { seedProjects } from '@/db/seed';
 import { answer } from '@/lib/call/brain';
@@ -34,3 +37,4 @@ describe('the admin assistant', () => {
   it('changes a status only after a yes', () => { const r = go('mark it as contacted'); expect(r.mark).toBeUndefined(); expect(go('no', r.draft).mark).toBeUndefined(); expect(go('yes', r.draft).mark).toBe(7); });
 });
 it('picks a woman’s voice when there is one', () => { const v = [{ name: 'Google हिन्दी', lang: 'hi-IN' }, { name: 'Microsoft Madhur', lang: 'hi-IN' }, { name: 'Microsoft Prabhat', lang: 'en-IN' }, { name: 'Microsoft Neerja', lang: 'en-IN' }, { name: 'Samantha', lang: 'en-US' }]; expect(chooseVoice(v, 'hi')?.name).toBe('Google हिन्दी'); expect(chooseVoice(v, 'en')?.name).toBe('Microsoft Neerja'); expect(chooseVoice([{ name: 'X', lang: 'fr-FR' }], 'hi')).toBeUndefined(); expect(pieces('One. Two! तीन।')).toEqual(['One. Two! तीन।']); });
+it('has a recording for every fixed line', () => { const lost = fixedLines(seedProjects).filter(l => !recording(l.lang, l.text) || !existsSync(`public${recording(l.lang, l.text)}`)); expect(lost, 'Run the steps in scripts/voice/record.py').toEqual([]); });

@@ -5,7 +5,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`, // Next.js starts pages with small inline scripts
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // the demo websites use Google Fonts
-  "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' blob: data:", "worker-src 'self' blob:",
+  "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' data: blob:", "media-src 'self' data: blob:", "connect-src 'self' blob: data:", "worker-src 'self' blob:",
   "frame-src 'self' https://*.vercel.app", "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join('; ');
 const headers = [
@@ -22,6 +22,6 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite', 'postgres'],
   experimental: { serverActions: { bodySizeLimit: '4mb' }, optimizePackageImports: ['lucide-react', '@react-three/drei'] },
-  headers: async () => [{ source: '/(.*)', headers }, ...['3d', 'work', 'models', 'photos'].map(d => ({ source: `/${d}/:file*(.webp|.jpg|.glb)`, headers: still }))],
+  headers: async () => [{ source: '/(.*)', headers }, ...['3d', 'work', 'models', 'photos', 'voice'].map(d => ({ source: `/${d}/:file*(.webp|.jpg|.glb|.mp3)`, headers: still }))],
 };
 export default config;

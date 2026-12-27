@@ -1,12 +1,14 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Lang } from '@/lib/call/types';
+import { recording } from '@/lib/call/recorded';
+import { JOIN, type Lang } from '@/lib/call/types';
+import { outsideEar, outsideStop, outsideVoice } from './outside';
 
 /* The browser's own speech tools. They cost nothing and need no key. */
 type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>; resultIndex: number };
 type Ear = { lang: string; interimResults: boolean; continuous: boolean; onresult: ((e: Heard) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null; start(): void; abort(): void };
 const earMaker = () => { const w = window as unknown as { SpeechRecognition?: new () => Ear; webkitSpeechRecognition?: new () => Ear }; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
-export const canHear = () => Boolean(earMaker());
+export const canHear = () => Boolean(earMaker() ?? outsideEar());
 
 const HER = /female|woman|swara|kalpana|heera|ananya|aarohi|kavya|neerja|lekha|veena|isha|samantha|zira|aria|jenny|susan|karen|moira|tessa|sonia|libby|google (हिन्दी|हिंदी|uk english female|us english)/i, HIM = /\bmale|madhur|hemant|prabhat|ravi|rishi|david|mark|guy|daniel|george|ryan|alex|fred|thomas|james/i;
 /** A woman's voice in the right language, Indian English first. Devices name their voices differently, so this is a best guess. */
@@ -18,7 +20,9 @@ export function chooseVoice<V extends { name: string; lang: string }>(all: V[], 
 export const pieces = (s: string) => (s.match(/[^.!?।]+[.!?।]*(?:\s|$)|.+/g) ?? [s]).reduce<string[]>((a, x) => { if (a.length && (a[a.length - 1] + x).length < 140) a[a.length - 1] += x; else a.push(x); return a; }, []).map(x => x.trim()).filter(Boolean);
 
 /** Phones let a page speak only after a tap, so the tap on the call button starts the voice with silence */
-export function prime() { if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+let speaker: HTMLAudioElement | null = null;
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+export function prime() { speaker ??= new Audio(); speaker.src = SILENCE; speaker.play().catch(() => {}); if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
 /** Two soft rings, made in the browser */
 export function ringTone(on: boolean) {
   if (!on || !('AudioContext' in window)) return; try { const a = new AudioContext(), out = a.createGain(); out.gain.value = .07; out.connect(a.destination);
@@ -26,25 +30,35 @@ export function ringTone(on: boolean) {
 }
 
 export function useVoice() {
-  const ear = useRef<Ear | null>(null), run = useRef(0), latest = useRef<(text: string) => void>(() => {}), again = useRef<(l: Lang) => void>(() => {}), [hearing, setHearing] = useState(false), [talking, setTalking] = useState(false), [partial, setPartial] = useState(''), [trouble, setTrouble] = useState<'' | 'blocked' | 'quiet'>(''), quiet = useRef(0);
+  const ear = useRef<Ear | null>(null), run = useRef(0), latest = useRef<(text: string) => void>(() => {}), again = useRef<(l: Lang) => void>(() => {}), [hearing, setHearing] = useState(false), [talking, setTalking] = useState(false), [partial, setPartial] = useState(''), [trouble, setTrouble] = useState<'' | 'blocked' | 'quiet'>(''), quiet = useRef(0), refused = useRef(false);
   /** Sets what happens with a finished sentence */
   const hear = useCallback((f: (text: string) => void) => { latest.current = f; }, []);
-  const deaf = useCallback(() => { const e = ear.current; ear.current = null; if (e) { e.onend = e.onresult = e.onerror = null; try { e.abort(); } catch { /* already stopped */ } } setHearing(false); setPartial(''); }, []);
-  const hush = useCallback(() => { run.current++; if ('speechSynthesis' in window) speechSynthesis.cancel(); setTalking(false); }, []);
+  const deaf = useCallback(() => { outsideEar()?.stop(); const e = ear.current; ear.current = null; if (e) { e.onend = e.onresult = e.onerror = null; try { e.abort(); } catch { /* already stopped */ } } setHearing(false); setPartial(''); }, []);
+  const hush = useCallback(() => { run.current++; speaker?.pause(); outsideStop(); if ('speechSynthesis' in window) speechSynthesis.cancel(); setTalking(false); }, []);
   const listen = useCallback((lang: Lang) => {
-    const Make = earMaker(); if (!Make) return; deaf(); setTrouble(''); const e = new Make(); ear.current = e; e.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; e.interimResults = true; e.continuous = false; let got = '', halt = false;
+    const Make = earMaker(), other = outsideEar(); deaf(); setTrouble('');
+    /* The second ear takes over where the first one is missing or refused */
+    const second = () => { if (!other) return setTrouble('blocked'); setHearing(true); other.start({ partial: setPartial, done: t => { setHearing(false); setPartial(''); if (t.trim()) latest.current(t.trim()); else setTrouble('quiet'); }, fail: () => { setHearing(false); setPartial(''); setTrouble('blocked'); } }); };
+    if (!Make || refused.current) return second(); const e = new Make(); ear.current = e; e.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; e.interimResults = true; e.continuous = false; let got = '', halt = false;
     e.onresult = r => { let live = ''; got = ''; for (let i = 0; i < r.results.length; i++) { const t = r.results[i][0].transcript; if (r.results[i].isFinal) got += t; else live += t; } setPartial(got + live); };
-    e.onerror = x => { if (x.error === 'not-allowed' || x.error === 'service-not-allowed' || x.error === 'audio-capture' || x.error === 'network') { halt = true; setTrouble('blocked'); } };
+    e.onerror = x => { if (x.error === 'not-allowed' || x.error === 'service-not-allowed' || x.error === 'audio-capture' || x.error === 'network') { halt = true; if (other) { refused.current = true; ear.current = null; setHearing(false); second(); } else setTrouble('blocked'); } };
     e.onend = () => { if (ear.current !== e) return; ear.current = null; setHearing(false); setPartial(''); if (got.trim()) { quiet.current = 0; latest.current(got.trim()); } else if (!halt) { if (++quiet.current < 4) again.current(lang); else { quiet.current = 0; setTrouble('quiet'); } } };
     try { e.start(); setHearing(true); } catch { ear.current = null; setTrouble('blocked'); }
   }, [deaf]);
   useEffect(() => { again.current = listen; }, [listen]);
-  /** Reads a text aloud and then calls done, also on devices that have no voice */
-  const speak = useCallback((text: string, lang: Lang, silent: boolean, done: () => void) => {
-    deaf(); hush(); const me = run.current; setTalking(true); let over = false; const finish = () => { if (over || me !== run.current) return; over = true; clearTimeout(guard); setTalking(false); done(); };
-    let guard = setTimeout(finish, silent ? Math.min(6000, 900 + text.length * 28) : 4000);
-    if (silent || !('speechSynthesis' in window)) return; const voice = chooseVoice(speechSynthesis.getVoices(), lang), all = pieces(text);
-    all.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = lang === 'hi' ? 'hi-IN' : voice?.lang ?? 'en-IN'; if (voice) u.voice = voice; u.pitch = voice && HER.test(voice.name) ? 1.02 : 1.18; u.rate = lang === 'hi' ? .98 : 1.02; u.onstart = () => { if (me !== run.current) return; clearTimeout(guard); guard = setTimeout(finish, 5000 + p.length * 140); }; u.onend = () => { if (i === all.length - 1) finish(); }; u.onerror = () => { if (i === all.length - 1) finish(); }; speechSynthesis.speak(u); });
+  /** Says a text and then calls done. Recorded lines come first, then the natural voice of the server, then the voice of the device. */
+  const speak = useCallback((text: string, lang: Lang, silent: boolean, sign: string | undefined, done: () => void) => {
+    deaf(); hush(); const me = run.current, gone = () => me !== run.current, wait = (ms: number) => new Promise<void>(ok => setTimeout(ok, ms)); setTalking(true);
+    const play = (src: string) => new Promise<void>((ok, no) => { const a = speaker ??= new Audio(); a.onended = () => ok(); a.onpause = () => { if (gone()) ok(); }; a.onerror = () => no(new Error('sound')); a.src = src; a.play().catch(no); });
+    const device = (t: string) => new Promise<void>(ok => {
+      let guard = setTimeout(ok, 4000); if (!('speechSynthesis' in window)) return; const voice = chooseVoice(speechSynthesis.getVoices(), lang), all = pieces(t);
+      all.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = lang === 'hi' ? 'hi-IN' : voice?.lang ?? 'en-IN'; if (voice) u.voice = voice; u.pitch = voice && HER.test(voice.name) ? 1.02 : 1.12; u.rate = .96; u.onstart = () => { clearTimeout(guard); guard = setTimeout(ok, 5000 + p.length * 140); }; u.onend = u.onerror = () => { if (i === all.length - 1) { clearTimeout(guard); ok(); } }; speechSynthesis.speak(u); });
+    });
+    (async () => {
+      const parts = text.split(JOIN).map(x => x.trim()).filter(Boolean); if (silent) await wait(Math.min(6000, 900 + text.length * 28));
+      else for (const [i, p] of parts.entries()) { if (gone()) return; const src = recording(lang, p); if (src) try { await play(src); if (i < parts.length - 1) await wait(140); continue; } catch { /* the next voice tries */ } if (gone()) return; if (!(await outsideVoice({ part: p, whole: text, n: i, lang, sign }, play)) && !gone()) await device(p); }
+      if (!gone()) { setTalking(false); done(); }
+    })();
   }, [deaf, hush]);
   useEffect(() => { if ('speechSynthesis' in window) speechSynthesis.getVoices(); return () => { hush(); deaf(); }; }, [hush, deaf]);
   return useMemo(() => ({ hearing, talking, partial, trouble, hear, listen, speak, hush, deaf }), [hearing, talking, partial, trouble, hear, listen, speak, hush, deaf]);
