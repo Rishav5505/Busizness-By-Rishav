@@ -17,7 +17,7 @@ class Safe extends Component<{ children: React.ReactNode; onFail: () => void }> 
 let known: Tier | null = null; // shared by every scene, so one slow scene teaches the rest
 /** Decides once what this device can handle. Add ?3d=on to the address to force the full version. */
 const forced = () => new URLSearchParams(location.search).get('3d') === 'on';
-function tier(): Tier {
+export function tier(): Tier {
   if (forced()) return 'high'; if (known) return known;
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 1) return 'off';

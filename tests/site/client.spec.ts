@@ -46,3 +46,8 @@ test('project search, name in blocks, visits, export and app file', async ({ pag
   await signIn(p); await p.goto('/admin/visits'); await expect(p.getByText('/about', { exact: true })).toBeVisible(); await expect(p.getByText('/not-a-page')).toHaveCount(0);
   const f = await p.request.get('/admin/export'); expect(f.headers()['content-type']).toContain('text/csv'); expect(await f.text()).toContain('"Name"');
 });
+
+test('the laptop goes through the four logins, with and without 3D', async ({ page: p, browser }) => {
+  await p.goto('/'); const s = p.locator('.portal'); await s.scrollIntoViewIfNeeded(); for (const [n, t] of [['Admin', 'Collects fees'], ['Parent', 'Sees attendance'], ['Student', 'Takes tests']]) { await s.getByRole('button', { name: n }).click(); await expect(s.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true'); await expect(s.getByText(t)).toBeVisible(); }
+  const c = await browser.newPage({ reducedMotion: 'reduce' }); await c.goto('/'); const f = c.locator('.portal'); await expect(f.locator('canvas')).toHaveCount(0); await f.getByRole('button', { name: 'Teacher' }).click(); await expect(f.getByAltText('Oasis, teacher view')).toBeVisible(); await c.close();
+});
