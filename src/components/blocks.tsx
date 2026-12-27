@@ -5,6 +5,7 @@ import { Cubes } from './Cubes';
 import { Magnetic, Rise, Tilt } from './fx';
 import { Scene } from './three/Scene';
 import type { ShapeName } from './three/shapes';
+import { SaveButton } from './Saved';
 import { Shots } from './Shots';
 import { Button } from './ui/button';
 
@@ -24,7 +25,7 @@ export function Ask({ title = 'Have a *project* in mind?', text = 'Tell us about
 }
 export function ProjectCard({ p, eager }: { p: Project; eager?: boolean }) {
   return (
-    <Link href={`/work/${p.slug}`} className="group block"><Tilt><div className="overflow-hidden rounded-3xl p-[clamp(18px,3.4vw,52px)]" style={{ background: `radial-gradient(90% 90% at 50% 110%, color-mix(in oklab, ${p.color} 62%, #0d0f14), #12151d 80%)` }}><div className="transition-transform duration-700 ease-glide group-hover:-translate-y-2"><Shots p={p} eager={eager} /></div></div></Tilt>
-      <div className="mt-5 flex items-start justify-between gap-4"><div><h3 className="h-md">{p.title}</h3><p className="mt-1.5 text-soft">{p.kind}{p.isDemo && ', concept demo'}</p></div><ArrowUpRight aria-hidden="true" className="mt-1 size-7 text-soft transition-transform duration-500 ease-glide group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-sky" /></div></Link>
+    <div className="relative"><Link href={`/work/${p.slug}`} className="group block"><Tilt><div className="overflow-hidden rounded-3xl p-[clamp(18px,3.4vw,52px)]" style={{ background: `radial-gradient(90% 90% at 50% 110%, color-mix(in oklab, ${p.color} 62%, #0d0f14), #12151d 80%)` }}><div className="transition-transform duration-700 ease-glide group-hover:-translate-y-2"><Shots p={p} eager={eager} /></div></div></Tilt>
+      <div className="mt-5 flex items-start justify-between gap-4"><div><h3 className="h-md">{p.title}</h3><p className="mt-1.5 text-soft">{p.kind}{p.isDemo && ', concept demo'}</p></div><ArrowUpRight aria-hidden="true" className="mt-1 size-7 text-soft transition-transform duration-500 ease-glide group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-sky" /></div></Link><SaveButton slug={p.slug} title={p.title} className="absolute top-3 right-3" /></div>
   );
 }

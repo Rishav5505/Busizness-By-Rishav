@@ -49,5 +49,16 @@ test('project search, name in blocks, visits, export and app file', async ({ pag
 
 test('the laptop goes through the four logins, with and without 3D', async ({ page: p, browser }) => {
   await p.goto('/'); const s = p.locator('.portal'); await s.scrollIntoViewIfNeeded(); for (const [n, t] of [['Admin', 'Collects fees'], ['Parent', 'Sees attendance'], ['Student', 'Takes tests']]) { await s.getByRole('button', { name: n }).click(); await expect(s.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true'); await expect(s.getByText(t)).toBeVisible(); }
-  const c = await browser.newPage({ reducedMotion: 'reduce' }); await c.goto('/'); const f = c.locator('.portal'); await expect(f.locator('canvas')).toHaveCount(0); await f.getByRole('button', { name: 'Teacher' }).click(); await expect(f.getByAltText('Oasis, teacher view')).toBeVisible(); await c.close();
+  const c = await browser.newPage({ reducedMotion: 'reduce' }); await c.goto('/'); const f = c.locator('.portal'); await expect(f.locator('canvas')).toHaveCount(0); await f.getByRole('button', { name: 'Teacher' }).click(); await expect(f.getByAltText('Teacher screen')).toBeVisible(); await c.close();
+});
+
+test('Saved projects can be compared and sent, and filters work', async ({ page: p }) => {
+  await p.goto('/work'); await p.getByLabel('Industry').selectOption('operations'); await expect(p.getByRole('heading', { name: 'JalConnect' })).toBeVisible(); await expect(p.getByRole('heading', { name: 'WavyGo' })).toHaveCount(0);
+  await p.getByRole('button', { name: 'Save JalConnect' }).click(); await p.getByRole('button', { name: 'Save HRMS Lite' }).click(); await p.getByRole('link', { name: '2 saved' }).click(); await p.waitForURL('**/saved');
+  await expect(p.getByRole('table').getByRole('columnheader', { name: 'HRMS Lite' })).toBeVisible(); await p.getByRole('link', { name: /Send this list/ }).click(); await expect(p.locator('textarea').first()).toHaveValue(/JalConnect/);
+});
+
+test('A live website starts only after a click', async ({ page: p }) => {
+  await p.route('https://*.vercel.app/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>Real site</h1>' }));
+  await p.goto('/work/mindmend'); await expect(p.locator('#demo iframe')).toHaveCount(0); await p.getByRole('button', { name: 'Start MindMend here' }).click(); await expect(p.frameLocator('#demo iframe').getByRole('heading', { name: 'Real site' })).toBeVisible();
 });

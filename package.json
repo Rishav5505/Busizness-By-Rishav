@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/setup.ts",
+    "db:projects": "tsx scripts/setup.ts --projects",
     "admin": "tsx scripts/admin.ts",
     "build:3d": "esbuild src/three/stage.ts --bundle --minify --format=esm --outfile=public/demos/stage3d.js",
     "lint": "eslint src scripts tests",

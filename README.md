@@ -8,7 +8,12 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 
 - **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
 - **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a knot, a wave, a gem, a graduation cap, a car, a shopping bag, a house, a magnifying glass, a building, a rocket, a globe, a question mark and a word. Add a shape in `src/components/three/shapes.ts`.
-- **3D laptop:** scrolling opens it and moves through four logins of a real system. Parts of each screen float out. The laptop is drawn in code, so there is no model to download
+- **Eleven real projects and seven concept demos:** each has a case study. The texts and pictures are in `src/db/seed.ts` and `public/work`
+- **Project wall:** every project on a tilted 3D wall that slides while you scroll
+- **Try it here:** a case study can run the live website inside the page, on a computer or phone screen. It loads only after a click, and only from `*.vercel.app` (see `frame-src` in `next.config.ts`)
+- **Saved projects** at `/saved`: visitors save what they like, compare it side by side and send the list with their enquiry
+- **Filters on the work page:** search, industry, technology, live or demo
+- **3D laptop:** scrolling opens it and moves through the real screens of a project. Screens and texts are in `src/content/inside.ts`. Parts of each screen float out. The laptop is drawn in code, so there is no model to download
 - **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
 - **Project planner:** visitors tap what they need, a 3D model grows with each part, and the plan is filled into the contact form
 - **Ask panel:** answers from the site's own services, questions and articles (Ctrl+K). It is a search, not a chatbot, so it needs no AI key
@@ -55,6 +60,8 @@ Website: http://localhost:3000. Admin panel: http://localhost:3000/admin
 3. Add `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SITE_URL` (for example `https://yourdomain.com`).
 4. Optional: `RESEND_API_KEY`, `NOTIFY_FROM` and `NOTIFY_TO` for email.
 5. Deploy. The build creates the tables, the starting content and the first admin.
+
+New projects that arrive with a later version of the code are not added to an existing database by themselves. Run `npm run db:projects` once to add them. It never changes projects you already have.
 
 Vercel's Hobby plan is for personal use only. For a business, use the Pro plan or your own server.
 

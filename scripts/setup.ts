@@ -15,6 +15,8 @@ async function main() {
   await migrate(db as never, { migrationsFolder: './drizzle' });
 
   if (!(await db.$count(projects))) await db.insert(projects).values(seedProjects);
+  /* New projects from the code do not come back by themselves, because you may have deleted some on purpose */
+  else if (process.argv.includes('--projects')) { const got = await db.insert(projects).values(seedProjects).onConflictDoNothing({ target: projects.slug }).returning({ title: projects.title }); console.log(got.length ? `Added: ${got.map(p => p.title).join(', ')}` : 'No new projects.'); }
   if (!(await db.$count(posts))) await db.insert(posts).values(seedPosts.map((p, i) => ({ ...p, published: true, publishedAt: new Date(Date.now() - i * 60_000) })));
 
   if (!(await db.$count(admins))) {

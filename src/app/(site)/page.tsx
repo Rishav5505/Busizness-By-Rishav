@@ -15,6 +15,7 @@ import { Story } from '@/components/home/Story';
 import { WorldCall } from '@/components/home/WorldCall';
 import { WriteBlocks } from '@/components/WriteBlocks';
 import { Portals } from '@/components/Portals';
+import { Wall } from '@/components/Wall';
 import { Testimonials } from '@/components/Testimonials';
 import { Scene } from '@/components/three/Scene';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -27,7 +28,7 @@ import { ldJson } from '@/lib/util';
 import { Mix } from '@/components/Mix';
 
 export default async function Home() {
-  const [work, reviews] = await Promise.all([getProjects(), getReviews()]), real = work.filter(p => !p.isDemo), ring = work.filter(p => p.image).slice(0, 9).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image }));
+  const [work, reviews] = await Promise.all([getProjects(), getReviews()]), real = work.filter(p => !p.isDemo), wall = work.filter(p => p.image).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image })), ring = wall.slice(0, 12);
   return (<>
     <Story />
 
@@ -42,7 +43,9 @@ export default async function Home() {
     <div className="h-[clamp(80px,10vw,150px)]" />
     {ring.length > 2 && <section aria-labelledby="work-h"><div className="wrap split"><h2 id="work-h" className="h-lg"><Mix>Open our *work* and try it</Mix></h2><div><p className="lead">Drag the ring to look around.</p><Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">All {work.length} projects<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div><Showcase items={ring} /></section>}
 
-    {work.some(p => p.slug === 'oasis') && <Portals />}
+    {work.some(p => p.slug === 'oasis') && <Portals slug="oasis" />}
+
+    {wall.length > 7 && <Wall items={wall}><Rise text="Shops, clinics, HR, travel. *All* *built* here" className="h-lg max-w-[15ch]" /><p className="lead mt-6 max-w-[34ch]">{work.length} projects on one wall. Pick any screen to look inside.</p><Button asChild variant="light" className="mt-8"><Link href="/work">Search all projects<ArrowRight aria-hidden="true" /></Link></Button></Wall>}
 
     <div className="h-[clamp(70px,11vw,170px)]" /><div className="paper"><Steps className="text-night" />
     <section className="wrap sec"><div className="split mb-14"><Rise text="Made for the way *you* *work*" className="h-lg max-w-[13ch]" /><p className="lead">Find your industry and see what we would build.</p></div>

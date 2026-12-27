@@ -6,7 +6,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`, // Next.js starts pages with small inline scripts
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // the demo websites use Google Fonts
   "font-src 'self' data: https://fonts.gstatic.com", "img-src 'self' data: blob:", "connect-src 'self' blob: data:", "worker-src 'self' blob:",
-  "frame-src 'self'", "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+  "frame-src 'self' https://*.vercel.app", "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
 ].join('; ');
 const headers = [
   { key: 'Content-Security-Policy', value: csp },

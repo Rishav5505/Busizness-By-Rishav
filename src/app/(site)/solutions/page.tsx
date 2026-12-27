@@ -8,7 +8,7 @@ import { SOLUTIONS } from '@/content/site';
 import { getProjects } from '@/lib/data';
 import { Mix } from '@/components/Mix';
 
-export const metadata: Metadata = { title: 'Solutions by industry', description: 'Software for education, travel and rentals, retail and commerce, clinics, property and services.', alternates: { canonical: '/solutions' } };
+export const metadata: Metadata = { title: 'Solutions by industry', description: 'Software for education, travel and rentals, retail and commerce, clinics, property, services and business operations.', alternates: { canonical: '/solutions' } };
 export default async function Solutions() {
   const work = await getProjects();
   return (<>
