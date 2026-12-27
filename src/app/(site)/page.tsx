@@ -15,6 +15,7 @@ import { Story } from '@/components/home/Story';
 import { WorldCall } from '@/components/home/WorldCall';
 import { WriteBlocks } from '@/components/WriteBlocks';
 import { Portals } from '@/components/Portals';
+import { Riya } from '@/components/call/Riya';
 import { Wall } from '@/components/Wall';
 import { Testimonials } from '@/components/Testimonials';
 import { Scene } from '@/components/three/Scene';
@@ -39,6 +40,8 @@ export default async function Home() {
     <section className="relative pt-[clamp(60px,8vw,120px)] pb-[clamp(80px,10.5vw,160px)]"><Cubes set="a" /><div className="wrap relative"><div className="split mb-14 lg:mb-6"><Rise text="What can we *build* for you?" className="h-lg" /><p className="lead">Choose one and watch the blocks change.</p></div><ShapeList items={SERVICES.map(x => ({ href: `/services#${x.id}`, title: x.title, line: x.line, shape: x.shape }))} /></div></section>
 
     <AgentDemo />
+
+    <section className="relative overflow-hidden" id="riya"><div className="absolute inset-0 bg-[radial-gradient(44%_64%_at_72%_56%,var(--g1),transparent_74%)]" /><div className="wrap relative grid items-center gap-x-[4vw] py-16 lg:grid-cols-2 lg:py-6"><div className="lg:py-20"><Rise text="Now call *her* yourself" className="h-lg max-w-[11ch]" /><p className="lead mt-6 max-w-[38ch]">Riya is our AI assistant. Talk to her in English or Hindi. She answers questions, books calls, takes messages and checks your website.</p><Button asChild className="mt-9"><Link href="/call">Call Riya<ArrowRight aria-hidden="true" /></Link></Button></div><Riya mood="idle" className="[mask-image:linear-gradient(#000_78%,transparent_99%)] h-[104vw] max-h-[720px] lg:h-[84svh]" /></div></section>
 
     <div className="h-[clamp(80px,10vw,150px)]" />
     {ring.length > 2 && <section aria-labelledby="work-h"><div className="wrap split"><h2 id="work-h" className="h-lg"><Mix>Open our *work* and try it</Mix></h2><div><p className="lead">Drag the ring to look around.</p><Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">All {work.length} projects<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div><Showcase items={ring} /></section>}

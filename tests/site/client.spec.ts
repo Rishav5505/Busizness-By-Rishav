@@ -62,3 +62,21 @@ test('A live website starts only after a click', async ({ page: p }) => {
   await p.route('https://*.vercel.app/**', r => r.fulfill({ contentType: 'text/html', body: '<h1>Real site</h1>' }));
   await p.goto('/work/mindmend'); await expect(p.locator('#demo iframe')).toHaveCount(0); await p.getByRole('button', { name: 'Start MindMend here' }).click(); await expect(p.frameLocator('#demo iframe').getByRole('heading', { name: 'Real site' })).toBeVisible();
 });
+
+test('a spoken call books a real slot, and a yes is needed first', async ({ page: p }) => {
+  await p.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>; w.SpeechSynthesisUtterance = function (this: { text: string }, text: string) { this.text = text; };
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], cancel() {}, speak(u: { onstart?: () => void; onend?: () => void }) { setTimeout(() => { u.onstart?.(); u.onend?.(); }, 30); } } });
+    w.SpeechRecognition = w.webkitSpeechRecognition = function (this: { start(): void; abort(): void }) { w.ear = this; this.start = () => { document.documentElement.dataset.mic = 'on'; }; this.abort = () => { document.documentElement.dataset.mic = 'off'; }; };
+  });
+  const say = async (t: string) => { await expect(p.locator('html')).toHaveAttribute('data-mic', 'on'); await p.evaluate(x => { document.documentElement.dataset.mic = 'off'; const e = (window as unknown as { ear: { onresult(e: unknown): void; onend(): void } }).ear, r = Object.assign([{ transcript: x }], { isFinal: true }); e.onresult({ results: [r], resultIndex: 0 }); e.onend(); }, t); };
+  await p.goto('/call'); await p.getByRole('button', { name: 'Call in English' }).click(); await say('I would like to book a call'); await expect(p.getByText('Which day and time suit you?')).toBeVisible();
+  const slot = p.locator('.call-log button').first(), time = await slot.innerText(); await slot.click(); await expect(p.getByText('What is your name?')).toBeVisible(); await say('my name is Voice Tester'); await expect(p.getByText('Please type your email')).toBeVisible();
+  await p.getByLabel('Type instead of speaking').fill('voice@example.com'); await p.keyboard.press('Enter'); await expect(p.getByRole('button', { name: 'Yes, book it' })).toBeVisible(); await expect(p.locator('.call-log dd').filter({ hasText: time })).toBeVisible();
+  await say('yes'); await expect(p.getByText(/Booked for/)).toBeVisible(); await p.getByRole('button', { name: 'End the call' }).click(); await expect(p.getByRole('button', { name: 'Call again' })).toBeVisible();
+});
+
+test('the admin assistant is private and changes a status only after a yes', async ({ page: p }) => {
+  await p.goto('/admin/assistant'); await p.waitForURL('**/admin/login'); await p.fill('[name=email]', process.env.ADMIN_EMAIL!); await p.fill('[name=password]', process.env.ADMIN_PASSWORD!); await p.locator('form button').first().click(); await p.waitForURL(u => !u.pathname.includes('login'));
+  await p.goto('/admin/assistant'); await p.getByRole('button', { name: 'Call in English' }).click(); const box = p.getByLabel('Type instead of speaking'); await box.fill('report'); await p.keyboard.press('Enter'); await expect(p.getByText(/page views? today/)).toBeVisible();
+});

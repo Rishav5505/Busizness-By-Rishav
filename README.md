@@ -8,6 +8,9 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 
 - **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
 - **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a knot, a wave, a gem, a graduation cap, a car, a shopping bag, a house, a magnifying glass, a building, a rocket, a globe, a question mark and a word. Add a shape in `src/components/three/shapes.ts`.
+- **AI call** at `/call`: visitors call Riya, a 3D animated assistant, in English or Hindi. It rings, she picks up, and she books a real call slot, takes a message, checks a website, shows matching projects and answers the usual questions. She also does sums, small talk and looks up general questions on Wikipedia, with the source. Nothing is saved before the visitor says yes. Speech uses the browser's own tools, so it is free. Visitors can also type
+- **Free conversation (optional):** add `GEMINI_API_KEY` to let a language model handle open questions. The fixed code in `src/lib/call/brain.ts` still does the jobs, and takes over if the model fails
+- **Admin assistant** at `/admin/assistant`: ask about new enquiries, calls and visits by voice. This data is never sent to an outside AI
 - **Eleven real projects and seven concept demos:** each has a case study. The texts and pictures are in `src/db/seed.ts` and `public/work`
 - **Project wall:** every project on a tilted 3D wall that slides while you scroll
 - **Try it here:** a case study can run the live website inside the page, on a computer or phone screen. It loads only after a click, and only from `*.vercel.app` (see `frame-src` in `next.config.ts`)
