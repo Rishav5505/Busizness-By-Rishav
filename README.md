@@ -7,7 +7,7 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 ## What is inside
 
 - **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
-- **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a magnifying glass, a building, a rocket, a globe and a word.
+- **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a knot, a wave, a gem, a graduation cap, a car, a shopping bag, a house, a magnifying glass, a building, a rocket, a globe, a question mark and a word. Add a shape in `src/components/three/shapes.ts`.
 - **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
 - **Project planner:** visitors tap what they need, a 3D model grows with each part, and the plan is filled into the contact form
 - **Ask panel:** answers from the site's own services, questions and articles (Ctrl+K). It is a search, not a chatbot, so it needs no AI key
@@ -37,7 +37,7 @@ Website: http://localhost:3000. Admin panel: http://localhost:3000/admin
 
 1. In `/admin/settings`, set the business name (the default is a working name), email, WhatsApp and social links.
 2. In `src/content/site.ts`, check services, process, questions, budgets and call hours (call hours are in `src/lib/slots.ts`).
-3. Add real client quotes to `TESTIMONIALS` in the same file. Until then the home page shows a marked placeholder.
+3. Add real client quotes to `TESTIMONIALS` in the same file. The section stays hidden until there is at least one.
 4. Case studies show a marked placeholder for results. Replace it in `src/app/(site)/work/[slug]/page.tsx` once you have approved numbers.
 5. Have the privacy policy and terms checked for your country.
 

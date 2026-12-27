@@ -9,7 +9,9 @@ import { shape, STRIDE, type ShapeName } from './shapes';
 
 export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
 /** Shapes with a front face the visitor. The rest turn slowly. */
-const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16 };
+const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16, check: -.35, cap: -.4, car: -.55, bag: -.45, house: -.5, ask: -.35, book: -.3, letter: -.35 };
+/** How far a scene leans towards the visitor */
+const LEAN: Partial<Record<ShapeName, number>> = { cap: .3, car: .2, house: .16, wave: .52, gem: .1 };
 
 function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
   const n = low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl } = useThree();
@@ -45,7 +47,7 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, li
 
     /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
     camera.position.set(Math.sin(p * 2.4) * 1.5 * (1 - p), .5 + Math.sin(p * Math.PI) * 1.1 - r.py * .15, (7.3 + Math.sin(p * Math.PI) * 1.2) * fit); camera.lookAt(0, 0, 0);
-    const turn = front !== undefined ? front + r.px * .22 + Math.sin(time * .4) * .06 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .1 + r.px * .3, tilt = front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
+    const turn = front !== undefined ? front + r.px * .22 + Math.sin(time * .4) * .06 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .1 + r.px * .3, tilt = LEAN[name] !== undefined ? LEAN[name] - r.py * .12 : front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
     g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); const glide = calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3), ox = offset[0] * (wide > 1 ? 1 : 0), oy = (wide > 1 ? offset[1] : Math.min(offset[1], .28)) + (name === 'rocket' && !calm ? Math.sin(time * 1.3) * .1 : 0);
     g.position.set(g.position.x + (ox - g.position.x) * glide, g.position.y + (oy - g.position.y) * glide, 0);
     r.hit = Math.min(r.hit + dt, 9); const wave = r.hit < 2.4 ? Math.exp(-r.hit * 2.1) * Math.sin(Math.min(r.hit * 7, Math.PI / 2)) : 0;
@@ -61,13 +63,15 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, li
       if (near > 0) { const f = near * near * .42 / Math.sqrt(d2 + .02); x += dx * f; y += dy * f; z += dz * f; }
       if (wave > .002) { const f = wave * 1.9 * Math.exp(-d2 * .22) / Math.sqrt(d2 + .15); x += dx * f; y += dy * f; z += dz * f; }
       if (name === 'rocket' && !calm && y < -1.05) { const f = Math.sin(time * 11 + i * 2.3) * .5 + .5; y -= f * .16; x *= 1 + f * .12; z *= 1 + f * .12; }
+      let lift = 0; if (name === 'wave') { const c = Math.sin(Math.hypot(x, z) * 2.3 - time * 1.7) * Math.cos(x * .8 + time * .5); y += c * .3 * e; lift = Math.max(0, c - .45) * 1.5 * e; }
       const has = Math.max(0, Math.min(1, (r.fill * 1.04 - i / n) * 26)); if (has < 1) y += (1 - has) * .8;
       r.v.set(x, y, z); r.s.set(now[o + 3] * has || 1e-4, now[o + 4] * has || 1e-4, now[o + 5] * has || 1e-4); const spin = arc * 2.4 + near * .5 + wave * 1.6; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
-      mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35 + wave * .8);
+      mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35 + wave * .8 + lift);
     }
     mesh.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
     if (lamp.current) lamp.current.intensity += ((name === 'core' ? 22 : name === 'network' ? 8 : 0) - lamp.current.intensity) * ease;
     if (++r.frames === 3) onReady?.();
+    if (calm && r.frames < 4) state.invalidate(); // a still scene draws only a few frames
     /* Under about 20 frames a second for half a second: tell the page, so it can use a lighter version */
     if (r.frames > 4 && !calm) { r.late = raw > .05 && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 12) onSlow?.(); }
   });

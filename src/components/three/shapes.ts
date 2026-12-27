@@ -1,5 +1,5 @@
 /** Every scene on the site is made of the same small blocks. A shape says where each block goes. */
-export type ShapeName = 'core' | 'cloud' | 'screen' | 'network' | 'layers' | 'knot' | 'phone' | 'helix' | 'lens' | 'tower' | 'rocket' | 'globe' | 'hello';
+export type ShapeName = 'core' | 'cloud' | 'screen' | 'network' | 'layers' | 'knot' | 'phone' | 'helix' | 'lens' | 'tower' | 'rocket' | 'globe' | 'hello' | 'wave' | 'check' | 'gem' | 'cap' | 'car' | 'bag' | 'house' | 'ask' | 'book' | 'letter';
 /** Seven numbers per block: position x y z, size x y z, glow 0 to 1 */
 export const STRIDE = 7;
 
@@ -9,6 +9,26 @@ type Put = (x: number, y: number, z: number, w: number, h?: number, d?: number, 
 /** Which of 2,000 evenly spread points on a sphere are land. One bit each, from Natural Earth data (public domain). */
 const LAND = '004242143003b99bdcdbcaf6fed6f7f295959cdcb4eee73f3939b9cdcf4e4e7b73539b9a9ccc64e62327153909a8cc4c466a7253919e8c84f464a621353929a9cd4e4a4a725252829c1494a4a2a525202929090c2a6a404142921010948085851420212141082a4a41420a0210509280041520a08105002a284150028a8054500281151400a0c50540282101508a0a4050420280141080a0450502282111400a0a14502222811400a8a04445022a10114088840450202281150808a040440228100140808c0040200200000000800004000000010004080000000200000000000004000000000000000000000000000000000000000000000000';
 const HELLO = ['10001 11111 10000 10000 01110', '10001 10000 10000 10000 10001', '10001 10000 10000 10000 10001', '11111 11110 10000 10000 10001', '10001 10000 10000 10000 10001', '10001 10000 10000 10000 10001', '10001 11111 11111 11111 01110'];
+
+/** Distance from a point to a line between two points */
+const line = (x: number, y: number, ax: number, ay: number, bx: number, by: number) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
+/**
+ * Builds a solid object from its description. `at` returns the glow of a point inside the object, or -1 outside it.
+ * Only the skin is kept, and the block size is the smallest one that fits the number of blocks we have.
+ */
+function solid(n: number, put: Put, [w, h, d]: [number, number, number], at: (x: number, y: number, z: number) => number) {
+  const skin = (s: number, out?: Put) => {
+    let k = 0; const X = Math.ceil(w / s), Y = Math.ceil(h / s), Z = Math.ceil(d / s);
+    for (let j = -Y; j <= Y; j++) for (let i = -X; i <= X; i++) for (let l = -Z; l <= Z; l++) {
+      const x = i * s, y = j * s, z = l * s, g = at(x, y, z);
+      if (g < 0 || (at(x + s, y, z) >= 0 && at(x - s, y, z) >= 0 && at(x, y + s, z) >= 0 && at(x, y - s, z) >= 0 && at(x, y, z + s) >= 0 && at(x, y, z - s) >= 0)) continue;
+      k++; out?.(x, y, z, s * .91, s * .91, s * .91, g);
+    }
+    return k;
+  };
+  let s = .08; while (skin(s) > n) s *= 1.045;
+  skin(s, put);
+}
 
 const build: Record<ShapeName, (n: number, put: Put, r: () => number) => void> = {
   /* A solid cube with light inside. The outer blocks sit a little loose. */
@@ -92,6 +112,19 @@ const build: Record<ShapeName, (n: number, put: Put, r: () => number) => void> =
     const px: [number, number][] = []; HELLO.forEach((l, y) => [...l].forEach((c, x) => { if (c === '1') px.push([x, y]); })); const cell = .168, deep = n / px.length >= 8 ? 2 : 1, s = cell / 2;
     px.forEach(([x, y], i) => { for (let j = 0; j < 4 * deep; j++) put((x - 14) * cell + (j % 2 - .5) * s, (3 - y) * cell + ((j >> 1) % 2 - .5) * s, ((j >> 2) - .5) * s * 1.2, s * .9, s * .9, s * (deep === 2 ? 1.05 : 1.9), i % 6 === 0 ? 1 : .12); });
   },
+  /* A floor of blocks. Blocks.tsx sends rings through it. */
+  wave(n, put) { const k = Math.floor(Math.sqrt(n)), s = 5.4 / k; for (let i = 0; i < k * k; i++) { const x = (i % k - (k - 1) / 2) * s, z = (Math.floor(i / k) - (k - 1) / 2) * s; put(x, 0, z, s * .88, s * 1.5, s * .88, 0); } },
+  check: (n, put) => solid(n, put, [1.8, 1.8, .4], (x, y, z) => Math.min(line(x, y, -.72, .02, -.2, -.5), line(x, y, -.2, -.5, .8, .6)) < .2 && Math.abs(z) < .24 ? 1 : Math.hypot(Math.hypot(x, y) - 1.5, z) < .19 ? 0 : -1),
+  /* A cut stone with eight sides */
+  gem: (n, put) => solid(n, put, [1.9, 1.7, 1.9], (x, y, z) => { const a = Math.atan2(z, x), side = Math.PI / 4, f = Math.abs(((a % side) + side) % side - side / 2), R = Math.hypot(x, z) * Math.cos(f), max = y < .35 ? (y + 1.55) / 1.9 * 1.7 : 1.7 - (y - .35) / .6 * .7; return y > .95 || y < -1.55 || R > max ? -1 : y > .86 || (f > side / 2 - .09 && R > .3) || Math.abs(y - .35) < .06 ? .8 : 0; }),
+  cap: (n, put) => solid(n, put, [1.8, 1.3, 1.8], (x, y, z) => Math.hypot(x - 1.32, z) < .09 && y > -.75 && y < .5 ? .9 : Math.hypot(x - 1.32, y + .85, z) < .19 ? 1 : Math.abs(x) + Math.abs(z) < 1.75 && y > .3 && y < .52 ? (Math.hypot(x, z) < .17 ? 1 : 0) : Math.hypot(x, z) < .86 && y > -.5 && y <= .3 ? (y < -.36 ? .7 : 0) : -1),
+  car: (n, put) => solid(n, put, [2.1, 1.2, 1], (x, y, z) => { const wheel = Math.min(Math.hypot(x - 1.12, y + .55), Math.hypot(x + 1.12, y + .55)), Z = Math.abs(z); if (wheel < .4 && Z > .5 && Z < .92) return wheel < .15 ? 1 : 0; if (wheel < .47 && Z > .45) return -1; if (y > -.55 && y < .08 && Math.abs(x) < 1.95 && Z < .82) return Math.abs(x) > 1.8 && y > -.3 && y < -.05 && Z > .4 ? 1 : 0; return y >= .08 && y < .74 && Math.abs(x + .15) < 1.2 - (y - .08) * .75 && Z < .72 ? (y > .18 && y < .56 && Math.abs(x + .12) > .1 ? .55 : 0) : -1; }),
+  bag: (n, put) => solid(n, put, [1.3, 1.7, .7], (x, y, z) => { const ring = Math.hypot(x, y - .55); if (y > .5 && ring > .42 && ring < .62 && Math.abs(Math.abs(z) - .3) < .12) return .6; if (y > .55 || y < -1.35 || Math.abs(z) > .48 || Math.abs(x) > 1.12 - (y + 1.35) * .1) return -1; return z > .3 && Math.abs(Math.hypot(x, y + .15) - .5) < .1 && y < -.2 ? 1 : 0; }),
+  house: (n, put) => solid(n, put, [1.8, 1.6, 1.3], (x, y, z) => { if (Math.abs(x - .85) < .17 && Math.abs(z + .3) < .17 && y > .4 && y < 1.35) return 0; if (y > .15 && y < 1.42 && Math.abs(z) < 1.1) return Math.abs(x) < 1.6 * (1 - (y - .15) / 1.3) ? (y < .28 ? .5 : 0) : -1; if (Math.abs(x) > 1.2 || Math.abs(z) > .92 || y < -1.25 || y > .15) return -1; return z > .6 && ((Math.abs(x) < .25 && y < -.35) || (Math.abs(Math.abs(x) - .75) < .22 && y > -.65 && y < -.2)) ? 1 : 0; }),
+  ask: (n, put) => solid(n, put, [1.2, 1.8, .4], (x, y, z) => { const a = Math.atan2(y - .75, x), arc = a > -.87 ? Math.abs(Math.hypot(x, y - .75) - .72) : 9, d = Math.min(arc, Math.hypot(x + .72, y - .75), line(x, y, .46, .2, 0, -.25), line(x, y, 0, -.25, 0, -.62)); return Math.hypot(x, y + 1.3, z) < .32 ? 1 : d < .25 && Math.abs(z) < .28 ? (z > .16 && d < .1 ? .7 : 0) : -1; }),
+  /* An open book, seen from the front */
+  book: (n, put) => solid(n, put, [1.95, 1.3, .8], (x, y, z) => { const X = Math.abs(x), front = Math.sin(Math.min(1, X / 1.8) * 2.4) * .42 - .1; if (X < .05 || X > 1.8 || Math.abs(y) > 1.15 || z > front || z < front - .34) return -1; const row = Math.floor((1.15 - y) / .19); return z > front - .14 && X > .32 && X < (row % 4 === 3 ? 1 : 1.5) && row % 2 === 1 ? (row === 1 ? 1 : .45) : 0; }),
+  letter: (n, put) => solid(n, put, [2, 1.5, .5], (x, y, z) => { if (Math.hypot(x - 1.55, y - 1, z - .1) < .36) return 1; if (Math.abs(x) > 1.7 || Math.abs(y) > 1.1) return -1; const v = Math.abs(y - (Math.abs(x) * .7 - .12)) < .13 && y < 1.05; return z > -.2 && z < (v ? .32 : .16) ? (v && z > .1 ? .75 : 0) : -1; }),
   helix(n, put) {
     const rungs = 22, per = 7, strand = Math.floor((n - rungs * per) / 2);
     for (let i = 0; i < strand * 2; i++) { const t = Math.floor(i / 2) / strand, a = t * 13 + (i % 2) * Math.PI, w = .1; put(Math.cos(a) * .95 + Math.sin(i * 2.1) * .06, (t - .5) * 3.7, Math.sin(a) * .95 + Math.cos(i * 1.7) * .06, w, w, w, i % 11 === 0 ? 1 : 0); }

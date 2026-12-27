@@ -2,6 +2,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, Database, FileText, LoaderCircle, MessageSquare, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Cubes } from '@/components/Cubes';
 import { Rise } from '@/components/fx';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
@@ -27,7 +28,7 @@ export function AgentDemo() {
   }, [seen, at, typed, total, words.length, calm, run]);
   const start = (i: number) => { setPick(i); setAt(0); setTyped(0); setOk(false); setRun(run + 1); setSeen(true); };
   return (
-    <section className="relative overflow-hidden bg-coal"><div className="absolute inset-0 bg-[radial-gradient(50%_60%_at_85%_60%,var(--g3),transparent_75%)]" /><div className="wrap sec relative grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-[6vw]">
+    <section className="relative overflow-hidden bg-coal"><div className="absolute inset-0 bg-[radial-gradient(50%_60%_at_85%_60%,var(--g3),transparent_75%)]" /><Cubes set="b" /><div className="wrap sec relative grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-[6vw]">
       <div><Rise text="See an *AI* *assistant* at work" className="h-lg max-w-[11ch]" /><p className="lead mt-6">Pick a question. The assistant checks your documents, shows its sources and asks before it does anything.</p>
         <div className="mt-8 grid gap-2.5">{CASES.map((x, i) => <button key={x.ask} type="button" aria-pressed={pick === i} onClick={() => start(i)} className={cn('min-h-14 rounded-2xl border px-5 py-3.5 text-left leading-snug transition-colors duration-300', pick === i ? 'border-blue bg-blue/20' : 'border-line hover:bg-ink/8')}>{x.ask}</button>)}</div></div>
       <div ref={box} className="glass flex min-h-[560px] flex-col self-start rounded-3xl p-5 sm:p-8"><div className="mb-6 flex items-center justify-between gap-4"><p className="text-soft">Example with sample data</p><button type="button" onClick={() => start(pick)} className="flex min-h-11 items-center gap-2 rounded-xl px-3 hover:bg-ink/10"><RotateCcw className="size-4" aria-hidden="true" />Replay</button></div>

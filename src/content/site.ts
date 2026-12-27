@@ -4,7 +4,8 @@ import type { ShapeName } from '@/components/three/shapes';
 export const BRAND = 'Rishav Labs'; // working name: change it in /admin/settings
 export const TAGLINE = 'AI, software and 3D web engineering';
 
-export const STATEMENT = 'Good *software* feels simple. It gets that way when the people who build it *listen* first, *test* early and keep only what *helps.*';
+/** The four ideas in the scrolling scene. Words between *stars* use the serif. */
+export const BELIEFS = [['Good software feels *simple*', 'It takes a tangle and leaves you with one clear path.'], ['First, we *listen*', 'The people who do the work know where the time goes.'], ['Then we *test* early', 'You try it while changes are still cheap.'], ['And keep what *helps*', 'Everything else gets cut.']] as const;
 
 export const NAV = [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies'], ['/blog', 'Blog'], ['/about', 'About']] as const;
 
@@ -18,12 +19,12 @@ export const SERVICES: Service[] = [
   { id: 'cloud', title: 'Cloud, hosting and care', line: 'We keep it running after launch.', text: 'We set up hosting, backups, monitoring and safe releases in accounts that you own. After launch we fix, update and improve on a simple monthly plan.', gets: ['Hosting set up in your accounts', 'Backups and monitoring', 'Security updates', 'Speed and cost checks'], fits: 'Anyone without a technical team in house.', shape: 'helix' },
 ];
 
-export type Solution = { id: string; title: string; problem: string; answer: string; parts: string[]; projects: string[] };
+export type Solution = { shape: ShapeName; id: string; title: string; problem: string; answer: string; parts: string[]; projects: string[] };
 export const SOLUTIONS: Solution[] = [
-  { id: 'education', title: 'Education and coaching', problem: 'Attendance, tests, fees and parent updates live in different registers.', answer: 'One system with a login for students, parents, teachers and the office.', parts: ['Online tests and results', 'QR attendance', 'Fees and receipts', 'Admissions and enquiries'], projects: ['oasis'] },
-  { id: 'travel', title: 'Travel and rentals', problem: 'Bookings arrive by phone and chat, and two people get the same slot.', answer: 'Search by date and place, live availability, and one booking list for the whole team.', parts: ['Date and city search', 'Trip packages', 'Online booking', 'Fleet or inventory panel'], projects: ['wavygo', 'safar'] },
-  { id: 'commerce', title: 'Retail and commerce', problem: 'Photos cannot answer every question, so people leave without buying.', answer: 'A store with guided choice, 3D products and a checkout that works on a small phone.', parts: ['Product finder', '3D viewer and fabric or colour choice', 'Cart and checkout', 'Order management'], projects: ['jeevaleaf', 'furniture', 'nursery', 'fashion', 'grocery'] },
-  { id: 'services', title: 'Clinics, property and services', problem: 'Staff spend the day on the phone, moving appointments around.', answer: 'Visitors see prices and open times, then book by themselves.', parts: ['Appointment booking', 'Listings with filters', 'Calculators', 'Reminders'], projects: ['clinic', 'property', 'restaurant'] },
+  { id: 'education', shape: 'cap', title: 'Education and coaching', problem: 'Attendance, tests, fees and parent updates live in different registers.', answer: 'One system with a login for students, parents, teachers and the office.', parts: ['Online tests and results', 'QR attendance', 'Fees and receipts', 'Admissions and enquiries'], projects: ['oasis'] },
+  { id: 'travel', shape: 'car', title: 'Travel and rentals', problem: 'Bookings arrive by phone and chat, and two people get the same slot.', answer: 'Search by date and place, live availability, and one booking list for the whole team.', parts: ['Date and city search', 'Trip packages', 'Online booking', 'Fleet or inventory panel'], projects: ['wavygo', 'safar'] },
+  { id: 'commerce', shape: 'bag', title: 'Retail and commerce', problem: 'Photos cannot answer every question, so people leave without buying.', answer: 'A store with guided choice, 3D products and a checkout that works on a small phone.', parts: ['Product finder', '3D viewer and fabric or colour choice', 'Cart and checkout', 'Order management'], projects: ['jeevaleaf', 'furniture', 'nursery', 'fashion', 'grocery'] },
+  { id: 'services', shape: 'house', title: 'Clinics, property and services', problem: 'Staff spend the day on the phone, moving appointments around.', answer: 'Visitors see prices and open times, then book by themselves.', parts: ['Appointment booking', 'Listings with filters', 'Calculators', 'Reminders'], projects: ['clinic', 'property', 'restaurant'] },
 ];
 
 export const STACK: { group: string; why: string; items: { name: string; use: string; in?: string[] }[] }[] = [

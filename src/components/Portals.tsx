@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
+import { Cubes } from './Cubes';
 import { Rise } from './fx';
 
 const ROLES = [['student', 'Student', 'Takes tests with negative marking, joins live classes, keeps a daily streak and asks doubts with a photo.'], ['parent', 'Parent', 'Sees attendance, test scores and fees at a glance, pays online and chats with teachers.'], ['teacher', 'Teacher', 'Runs the timetable, takes attendance by QR code, enters marks and builds tests from a question bank.'], ['admin', 'Admin', 'Collects fees, follows up on enquiries, approves admissions and tracks salaries and expenses.']] as const;
@@ -9,7 +10,7 @@ const ROLES = [['student', 'Student', 'Takes tests with negative marking, joins 
 export function Portals() {
   const [on, setOn] = useState(0);
   return (
-    <section className="sec relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(60%_38%_at_50%_58%,var(--g1),transparent_75%)]" /><div className="wrap relative">
+    <section className="sec relative overflow-hidden"><div className="absolute inset-0 bg-[radial-gradient(60%_38%_at_50%_58%,var(--g1),transparent_75%)]" /><Cubes set="c" /><div className="wrap relative">
       <div className="split"><Rise text="A complete *system* for one institute" className="h-lg max-w-[12ch]" /><p className="lead">Oasis is a coaching institute in Patna. We built its website and the software behind it. Pick a login to look inside.</p></div>
       <div className="mt-12 flex w-full rounded-xl bg-ink/8 p-1.5 sm:w-fit" role="group" aria-label="Choose a login">{ROLES.map(([k, n], i) => <button key={k} type="button" aria-pressed={on === i} onClick={() => setOn(i)} className={cn('relative min-h-12 grow rounded-xl px-2 text-[.98rem] sm:px-7', on === i ? 'text-night' : 'text-ink hover:text-sky')}>{on === i && <motion.span layoutId="role" className="absolute inset-0 rounded-xl bg-ink" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}<span className="relative">{n}</span></button>)}</div>
       <p className="lead mt-6 min-h-[6.4em] max-w-[62ch] sm:min-h-[3.2em]" aria-live="polite">{ROLES[on][2]}</p>

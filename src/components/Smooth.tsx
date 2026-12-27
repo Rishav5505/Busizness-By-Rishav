@@ -19,7 +19,8 @@ export function Smooth() {
         each('[data-drift]', e => gsap.fromTo(e, { yPercent: Number(e.dataset.drift) }, { yPercent: -Number(e.dataset.drift), ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'bottom top', scrub: true } }));
         each('[data-stand]', e => gsap.fromTo(e, { rotateX: 36, scale: .82, yPercent: 14 }, { rotateX: 0, scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'top 28%', scrub: .4 } }));
         each('[data-draw]', e => gsap.from(e, { scaleX: 0, transformOrigin: '0 0', ease: 'none', scrollTrigger: { trigger: e, start: 'top 85%', end: 'top 35%', scrub: .5 } }));
-        each('[data-words]', e => gsap.fromTo(e.children, { opacity: .5 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: e, start: 'top 78%', end: 'bottom 52%', scrub: .3 } }));
+        each('[data-flip]', e => gsap.from(e, { rotateX: -58, y: 70, opacity: 0, transformPerspective: 900, transformOrigin: '50% 0', ease: 'none', scrollTrigger: { trigger: e, start: 'top 100%', end: 'top 84%', scrub: .5 } }));
+        each('[data-cube]', e => { const v = Number(e.dataset.cube); gsap.fromTo(e, { y: v * 190, rotateX: -50 * v }, { y: -v * 190, rotateX: 70 * v, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'bottom top', scrub: .8 } }); });
         each('[data-steps]', e => gsap.from(e.children, { scaleY: 0, ease: 'none', stagger: { each: .05, from: 'random' }, scrollTrigger: { trigger: e, start: 'top bottom', end: 'bottom 45%', scrub: .5 } }));
         each('[data-up]', e => gsap.from(e, { yPercent: 60, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top 85%', end: 'bottom bottom', scrub: .4 } }));
       });
