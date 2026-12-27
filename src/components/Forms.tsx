@@ -21,15 +21,15 @@ const Send = ({ busy, children }: { busy: boolean; children: React.ReactNode }) 
 const Oops = ({ text }: { text?: string }) => text ? <p role="alert" className="rounded-xl border border-bad/50 px-4 py-3 text-bad">{text}</p> : null;
 const Privacy = () => <p className="text-[.95rem] text-soft">We use your details only to reply to you. Read the <a href="/privacy" className="underline underline-offset-4">privacy policy</a>.</p>;
 
-export function ProjectForm({ need = '' }: { need?: string }) {
-  const { s, act, busy, box, f, guard } = useForm(sendProject, { need });
+export function ProjectForm({ need = '', message = '' }: { need?: string; message?: string }) {
+  const { s, act, busy, box, f, guard } = useForm(sendProject, { need, message });
   if (s.ok) return <Done box={box} title={`Thank you, ${s.name}`}><p className="lead">Your project is saved. We read every enquiry ourselves and reply by email.</p>{s.whatsapp && <Button asChild variant="line"><a href={s.whatsapp} target="_blank" rel="noopener">Continue on WhatsApp</a></Button>}</Done>;
   return <div ref={box}><form action={act} noValidate className="grid gap-5 sm:grid-cols-2">{guard}
     <Input {...f('name')} label="Your name" autoComplete="name" required /><Input {...f('email')} label="Work email" type="email" autoComplete="email" required />
     <Input {...f('business')} label="Company (optional)" autoComplete="organization" /><Input {...f('phone')} label="Phone with country code (optional)" type="tel" autoComplete="tel" />
     <Select {...f('need')} label="What do you need?" empty="Choose one" options={[...SERVICES.map(x => x.title), 'Something else']} required className="sm:col-span-2" />
     <Select {...f('budget')} label="Budget (optional)" empty="Choose a range" options={BUDGETS} /><Select {...f('timeline')} label="When? (optional)" empty="Choose a time" options={TIMELINES} />
-    <Textarea {...f('message')} label="About the project" hint="What is the problem, who has it, and what exists today?" required className="sm:col-span-2" />
+    <Textarea {...f('message')} label="About the project" hint="What is the problem, who has it, and what exists today?" rows={message ? 9 : 5} required className="sm:col-span-2" />
     <div className="grid gap-4 sm:col-span-2"><Oops text={s.error} /><Send busy={busy}>Send project</Send><Privacy /></div>
   </form></div>;
 }

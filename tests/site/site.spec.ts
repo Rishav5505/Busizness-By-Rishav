@@ -71,3 +71,16 @@ test('assistant example: answers, shows sources and waits for approval', async (
   await p.goto('/'); await p.getByRole('button', { name: 'Give me 60% off' }).click(); await expect(p.getByText('Stopped by a rule')).toBeVisible(); await expect(p.getByText('Pricing rules')).toBeVisible(); await expect(p.getByText('Waiting for a person')).toBeVisible();
   await p.getByRole('button', { name: 'Pass it to a manager' }).click(); await expect(p.getByText('because you approved it')).toBeVisible(); await p.getByRole('button', { name: 'Replay' }).click(); await expect(p.getByText('Waiting for a person')).toBeVisible();
 });
+test('planner fills the contact form', async ({ page: p }) => {
+  await p.goto('/'); const s = p.locator('#planner'); await s.getByRole('button', { name: 'Online store' }).click(); await s.getByRole('button', { name: '3D product view' }).click(); await s.getByRole('button', { name: 'Stock tracking' }).click(); await s.getByRole('button', { name: 'Stock tracking' }).click(); await s.getByRole('link', { name: 'Send this plan' }).click(); await p.waitForURL('**/contact**');
+  await expect(p.locator('#project #need')).toHaveValue('Websites and web platforms'); const t = await p.locator('#project #message').inputValue(); expect(t).toContain('Online store'); expect(t).toContain('3D product view'); expect(t).not.toContain('Stock tracking');
+});
+test('ask panel answers and closes', async ({ page: p }) => {
+  await p.goto('/about'); await p.keyboard.press('Control+k'); await p.fill('#ask', 'what is the price'); const d = p.getByRole('dialog'); await expect(d.getByRole('heading', { name: 'How much does a project cost?' })).toBeVisible(); await p.fill('#ask', 'football score'); await expect(d.getByText('no ready answer')).toBeVisible(); await p.fill('#ask', 'oasis'); await d.getByRole('link', { name: 'Open this' }).click(); await p.waitForURL('**/work/oasis'); await expect(d).toBeHidden();
+});
+test('light and typeface', async ({ page: p }) => {
+  const blue = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-blue').trim());
+  await p.goto('/'); expect(await p.evaluate(() => getComputedStyle(document.body).opacity)).toBe('1'); const was = await blue(); await p.locator('.story').getByRole('button', { name: 'Green' }).click(); expect(await blue()).not.toBe(was); await p.reload(); expect(await blue()).not.toBe(was);
+  await signIn(p); await p.goto('/admin/settings'); await p.locator('[name=typeface][value=classic]').check(); await p.getByRole('button', { name: 'Save details' }).click(); await expect(p.getByText('Saved', { exact: true })).toBeVisible(); await p.goto('/about'); expect(await p.locator('h1').evaluate(e => getComputedStyle(e).fontFamily)).toContain('Fraunces');
+  await p.goto('/admin/settings'); await p.locator('[name=typeface][value=clean]').check(); await p.getByRole('button', { name: 'Save details' }).click(); await expect(p.getByText('Saved', { exact: true })).toBeVisible();
+});

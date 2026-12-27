@@ -6,14 +6,15 @@ import { meetings, posts, projects, settings } from '@/db/schema';
 import { BRAND } from '@/content/site';
 import { freeSlots } from '@/lib/slots';
 
-export const SETTING_KEYS = ['brand', 'email', 'phone', 'whatsapp', 'address', 'booking', 'linkedin', 'github', 'instagram'] as const;
+export const SETTING_KEYS = ['brand', 'email', 'phone', 'whatsapp', 'address', 'booking', 'linkedin', 'github', 'instagram', 'typeface', 'light'] as const;
 export type Settings = Record<(typeof SETTING_KEYS)[number], string>;
 
+const DEFAULTS: Partial<Settings> = { brand: BRAND, typeface: 'clean', light: 'blue' };
 /* Public pages read through this cache. Saving in /admin clears the matching tag. */
 export const getSettings = unstable_cache(async (): Promise<Settings> => {
   const v = Object.fromEntries((await (await getDb()).select().from(settings)).map(r => [r.key, r.value]));
-  return Object.fromEntries(SETTING_KEYS.map(k => [k, v[k] || (k === 'brand' ? BRAND : '')])) as Settings;
-}, ['settings2'], { tags: ['settings'] });
+  return Object.fromEntries(SETTING_KEYS.map(k => [k, v[k] || DEFAULTS[k] || ''])) as Settings;
+}, ['settings3'], { tags: ['settings'] });
 
 export const getProjects = unstable_cache(async () => (await getDb()).select().from(projects).where(eq(projects.published, true)).orderBy(asc(projects.sort), asc(projects.id)), ['projects2'], { tags: ['projects'] });
 export const getProject = async (slug: string) => (await getProjects()).find(p => p.slug === slug) ?? null;

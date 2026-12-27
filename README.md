@@ -9,6 +9,9 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 - **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
 - **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a magnifying glass, a building, a rocket, a globe and a word.
 - **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
+- **Project planner:** visitors tap what they need, a 3D model grows with each part, and the plan is filled into the contact form
+- **Ask panel:** answers from the site's own services, questions and articles (Ctrl+K). It is a search, not a chatbot, so it needs no AI key
+- **Look:** five typefaces and four light colours, chosen in `/admin/settings`. Visitors can switch the light, and every 3D block follows
 - **Leads:** message, project and job application forms, a call calendar in the visitor's time zone, newsletter with confirmation, WhatsApp link, email alerts
 - **Admin panel** at `/admin`: enquiries, calls, blog, projects (with GitHub import), newsletter, settings
 - **Seven demo websites** in `public/demos`, two of them in 3D
@@ -82,6 +85,7 @@ The browser tests need `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and Chrome (`npx play
 | Path | Contents |
 |---|---|
 | `src/content/site.ts` | Text of services, solutions, technologies, process and questions |
+| `src/content/look.ts`, `src/content/planner.ts` | Typefaces, light colours and planner choices |
 | `src/app/(site)` | Public pages |
 | `src/app/admin` | Admin panel |
 | `src/app/actions.ts` | Forms, booking and newsletter on the server |

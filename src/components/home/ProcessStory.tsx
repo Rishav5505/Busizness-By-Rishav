@@ -15,9 +15,9 @@ export function ProcessStory() {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
   return (
-    <section className="wrap pt-[clamp(80px,10.5vw,160px)]"><Rise text="From first call to launch" className="h-lg max-w-[12ch]" />
+    <section className="wrap pt-[clamp(80px,10.5vw,160px)]"><Rise text="How your project runs" className="h-lg max-w-[12ch]" />
       <div className="grid gap-x-[6vw] lg:grid-cols-2">
-        <div className="sticky top-16 z-[1] h-[46svh] self-start bg-night lg:order-2 lg:top-0 lg:h-svh lg:bg-transparent"><div className="absolute inset-0 bg-[radial-gradient(closest-side,#1c2c80,transparent)] opacity-60" /><Scene shape={SHAPES[on]} poster="lens" className="absolute inset-0 lg:inset-y-[8svh]" />
+        <div className="sticky top-16 z-[1] h-[46svh] self-start bg-night lg:order-2 lg:top-0 lg:h-svh lg:bg-transparent"><div className="absolute inset-0 bg-[radial-gradient(closest-side,var(--g1),transparent)] opacity-60" /><Scene shape={SHAPES[on]} poster="lens" className="absolute inset-0 lg:inset-y-[8svh]" />
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2 lg:bottom-[9svh]" aria-hidden="true">{PROCESS.map(([t], i) => <span key={t} className={cn('h-1 rounded-full transition-all duration-500', i === on ? 'w-10 bg-sky' : 'w-4 bg-white/25')} />)}</div></div>
         <ol ref={list}>{PROCESS.map(([t, d], i) => <li key={t} className={cn('flex min-h-[46svh] flex-col justify-start pt-8 transition-opacity duration-500 lg:min-h-[78svh] lg:justify-center lg:pt-0', on !== i && 'lg:opacity-45')}><span className="mb-5 grid size-12 place-items-center rounded-full border border-white/30 text-[1.1rem]">{i + 1}</span><h3 className="h-lg mb-4 text-[clamp(1.8rem,3.4vw,3.2rem)]">{t}</h3><p className="lead">{d}</p></li>)}</ol>
       </div></section>

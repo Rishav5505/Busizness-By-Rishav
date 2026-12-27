@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Solutions by industry', description:
 export default async function Solutions() {
   const work = await getProjects();
   return (<>
-    <PageHead title="Solutions for real working days" text="The same few problems come up in every industry we have built for. This is how we solve them." shape="screen" />
+    <PageHead title="Solutions for your industry" text="Every business has its own daily headaches. These are the ones we know best, and how we fix them." shape="screen" />
     {SOLUTIONS.map(s => { const has = s.projects.map(k => work.find(p => p.slug === k)).filter(p => p !== undefined); return (
       <section key={s.id} id={s.id} className="border-t border-line"><div className="wrap grid gap-x-[6vw] gap-y-12 py-20 lg:grid-cols-2 lg:py-32">
         <div><h2 className="h-lg max-w-[11ch]">{s.title}</h2><dl className="mt-9 grid gap-7"><div><dt className="text-soft">The problem</dt><dd className="mt-1 text-[1.2rem] leading-snug">{s.problem}</dd></div><div><dt className="text-soft">What we build</dt><dd className="mt-1 text-[1.2rem] leading-snug">{s.answer}</dd></div><div><dt className="text-soft">Usual parts</dt><dd className="mt-2"><ul className="flex flex-wrap gap-2">{s.parts.map(x => <li key={x} className="rounded-full border border-line px-4 py-2">{x}</li>)}</ul></dd></div></dl></div>

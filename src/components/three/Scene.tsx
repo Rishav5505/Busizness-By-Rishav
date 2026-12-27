@@ -26,7 +26,7 @@ function tier(): Tier {
 }
 
 /** A still picture first. The 3D scene loads when it is near, fades in, and pauses when it is out of sight. */
-export function Scene({ shape, progress, offset, dust, className = '', poster }: { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
+export function Scene({ shape, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
   const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier>('off'), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false);
   useEffect(() => {
     const el = box.current!; let seen = false;
@@ -40,7 +40,7 @@ export function Scene({ shape, progress, offset, dust, className = '', poster }:
   return (
     <div ref={box} className={`scene ${ready ? 'scene-on' : ''} ${className}`} aria-hidden="true">
       <img src={`/3d/${poster ?? shape}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />
-      {near && t !== 'off' && <Safe key={t} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} progress={progress} offset={offset} dust={dust} low={t === 'low'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
+      {near && t !== 'off' && <Safe key={t} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} progress={progress} offset={offset} dust={dust} fill={fill} low={t === 'low'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
     </div>
   );
 }

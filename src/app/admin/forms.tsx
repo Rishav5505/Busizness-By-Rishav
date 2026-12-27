@@ -1,6 +1,7 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import { LIGHTS, TYPEFACES } from '@/content/look';
 import type { Post, Project } from '@/db/schema';
 import type { Settings } from '@/lib/data';
 import { deletePost, deleteProject, findRepos, importRepo, login, savePost, saveProject, saveSettings, type RepoState, type State } from './actions';
@@ -71,5 +72,7 @@ export function PostForm({ p }: { p?: Post }) {
 export function SettingsForm({ s: start }: { s: Settings }) {
   const { s, form } = useKept(saveSettings), [v, set] = useState(start);
   const b = (k: keyof Settings) => ({ id: k, name: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ ...v, [k]: e.target.value }) });
-  return <form {...form} className="item"><div className="two"><F label="Business name" {...b('brand')} /><F label="WhatsApp number" {...b('whatsapp')} inputMode="tel" /><F label="Phone number shown on the site" {...b('phone')} inputMode="tel" /><F label="Email" {...b('email')} type="email" /></div><F label="Address (optional)" {...b('address')} /><F label="Your own booking link, such as cal.com (optional)" {...b('booking')} /><p className="soft">With a link here, visitors book there. Without one, they use the calendar built into this site.</p><div className="two"><F label="LinkedIn link" {...b('linkedin')} /><F label="GitHub link" {...b('github')} /><F label="Instagram link" {...b('instagram')} /></div><p className="soft">Anything you leave empty is not shown on the website.</p><Note s={s} /><Submit>Save details</Submit></form>;
+  return <form {...form} className="item"><div className="two"><F label="Business name" {...b('brand')} /><F label="WhatsApp number" {...b('whatsapp')} inputMode="tel" /><F label="Phone number shown on the site" {...b('phone')} inputMode="tel" /><F label="Email" {...b('email')} type="email" /></div><F label="Address (optional)" {...b('address')} /><F label="Your own booking link, such as cal.com (optional)" {...b('booking')} /><p className="soft">With a link here, visitors book there. Without one, they use the calendar built into this site.</p><div className="two"><F label="LinkedIn link" {...b('linkedin')} /><F label="GitHub link" {...b('github')} /><F label="Instagram link" {...b('instagram')} /></div><p className="soft">Anything you leave empty is not shown on the website.</p>
+    <fieldset className="pick"><legend>Typeface of the website</legend>{TYPEFACES.map(([k, n]) => <label key={k} data-type={k}><input type="radio" name="typeface" value={k} checked={v.typeface === k} onChange={() => set({ ...v, typeface: k })} /><span className="big">We turn ideas into software</span><span>{n}. Body text looks like this.</span></label>)}</fieldset>
+    <fieldset className="pick small"><legend>Colour of the light</legend>{LIGHTS.map(([k, n, c]) => <label key={k}><input type="radio" name="light" value={k} checked={v.light === k} onChange={() => set({ ...v, light: k })} /><span className="dot" style={{ background: c }} />{n}</label>)}</fieldset><Note s={s} /><Submit>Save details</Submit></form>;
 }

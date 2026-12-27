@@ -1,21 +1,20 @@
 'use client';
 import { Environment, Lightformer } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, PointLight, Quaternion, ShaderMaterial, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { currentLight, onLight } from '@/content/look';
 import { shape, STRIDE, type ShapeName } from './shapes';
 
-export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; onReady?: () => void; onSlow?: () => void };
+export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
 /** Shapes with a front face the visitor. The rest turn slowly. */
 const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16 };
-const BLUE = new Color('#1f4dff'), VIOLET = new Color('#6a35ff');
 
-function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onSlow }: BlocksProps) {
+function Field({ shape: name, progress, offset = [0, 0], low, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
   const n = low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl } = useThree();
   const mesh = useMemo(() => {
-    const g = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, .09), glow = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage), tint = new InstancedBufferAttribute(new Float32Array(n * 3), 3), c = new Color();
-    for (let i = 0; i < n; i++) { c.copy(BLUE).lerp(VIOLET, (i * 0.618) % 1); tint.setXYZ(i, c.r, c.g, c.b); }
+    const g = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, .09), glow = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage), tint = new InstancedBufferAttribute(new Float32Array(n * 3), 3);
     g.setAttribute('aGlow', glow); g.setAttribute('aTint', tint);
     const m = new MeshStandardMaterial({ color: '#7d869c', metalness: .96, roughness: .27, envMapIntensity: 1.15 });
     m.onBeforeCompile = s => {
@@ -26,8 +25,10 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
   }, [n, low]);
   useEffect(() => () => { mesh.geometry.dispose(); (mesh.material as MeshStandardMaterial).dispose(); mesh.dispose(); }, [mesh]);
 
+  useEffect(() => { const t = mesh.geometry.getAttribute('aTint'), a = new Color(light[3]), b = new Color(light[4]), c = new Color(); for (let i = 0; i < n; i++) { c.copy(a).lerp(b, (i * 0.618) % 1); t.setXYZ(i, c.r, c.g, c.b); } t.needsUpdate = true; }, [mesh, light, n]);
+
   /* Where the blocks are, where they came from and where they are going */
-  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
   useEffect(() => { const r = run.current, next = shape(name, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; }, [name, n, calm]);
   useEffect(() => {
     if (calm) return;
@@ -38,7 +39,7 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
   }, [gl, calm]);
 
   useFrame((state, raw) => {
-    const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1);
+    const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1); r.fill += (fill - r.fill) * (calm ? 1 : 1 - Math.exp(-dt * 3.2));
     const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
     const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide), p = r.p;
 
@@ -59,7 +60,8 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
       if (near > 0) { const f = near * near * .42 / Math.sqrt(d2 + .02); x += dx * f; y += dy * f; z += dz * f; }
       if (wave > .002) { const f = wave * 1.9 * Math.exp(-d2 * .22) / Math.sqrt(d2 + .15); x += dx * f; y += dy * f; z += dz * f; }
       if (name === 'rocket' && !calm && y < -1.05) { const f = Math.sin(time * 11 + i * 2.3) * .5 + .5; y -= f * .16; x *= 1 + f * .12; z *= 1 + f * .12; }
-      r.v.set(x, y, z); r.s.set(now[o + 3] || 1e-4, now[o + 4] || 1e-4, now[o + 5] || 1e-4); const spin = arc * 2.4 + near * .5 + wave * 1.6; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
+      const has = Math.max(0, Math.min(1, (r.fill * 1.04 - i / n) * 26)); if (has < 1) y += (1 - has) * .8;
+      r.v.set(x, y, z); r.s.set(now[o + 3] * has || 1e-4, now[o + 4] * has || 1e-4, now[o + 5] * has || 1e-4); const spin = arc * 2.4 + near * .5 + wave * 1.6; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
       mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35 + wave * .8);
     }
     mesh.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
@@ -68,7 +70,7 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
     /* Under about 20 frames a second for half a second: tell the page, so it can use a lighter version */
     if (r.frames > 4 && !calm) { r.late = raw > .05 && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 12) onSlow?.(); }
   });
-  return <group ref={group}><primitive object={mesh} /><pointLight ref={lamp} color="#4a6dff" intensity={26} distance={5} decay={2} /></group>;
+  return <group ref={group}><primitive object={mesh} /><pointLight ref={lamp} color={light[3]} intensity={26} distance={5} decay={2} /></group>;
 }
 
 /** Fine dust that drifts and catches the light */
@@ -87,16 +89,17 @@ function Dust({ count, calm }: { count: number; calm?: boolean }) {
 }
 
 export default function Blocks({ live, ...p }: BlocksProps & { live: boolean }) {
+  const [light, set] = useState<readonly string[]>(currentLight); useEffect(() => onLight(() => set(currentLight())), []);
   return (
     <Canvas frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.low ? 1.5 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.low, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
-      <Field {...p} />
+      <Field {...p} light={light} />
       {p.dust && <Dust count={p.low ? 220 : 620} calm={p.calm} />}
       <directionalLight position={[3, 5, 4]} intensity={1.1} color="#dfe6ff" />
       {/* Studio lights drawn in code, so no light map has to be downloaded */}
-      <Environment resolution={p.low ? 64 : 128} frames={1}>
+      <Environment key={light[0]} resolution={p.low ? 64 : 128} frames={1}>
         <Lightformer form="rect" intensity={3.2} color="#ffffff" position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[9, 2.2, 1]} />
-        <Lightformer form="rect" intensity={5} color="#2f5cff" position={[-6, .5, 1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} />
-        <Lightformer form="rect" intensity={3.4} color="#7a4dff" position={[6, -1, 0]} rotation-y={-Math.PI / 2} scale={[6, 1.6, 1]} />
+        <Lightformer form="rect" intensity={5} color={light[3]} position={[-6, .5, 1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} />
+        <Lightformer form="rect" intensity={3.4} color={light[4]} position={[6, -1, 0]} rotation-y={-Math.PI / 2} scale={[6, 1.6, 1]} />
         <Lightformer form="rect" intensity={2.5} color="#cfd9ff" position={[2, 1, 7]} rotation-y={Math.PI} scale={[2, 5, 1]} />
       </Environment>
     </Canvas>

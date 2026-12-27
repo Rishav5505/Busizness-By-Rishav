@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { updateTag, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { LIGHTS, TYPEFACES } from '@/content/look';
 import { getDb } from '@/db';
 import { admins, enquiries, media, meetings, posts, projects, settings, STATUSES, subscribers } from '@/db/schema';
 import { allow, endSession, requireAdmin, startSession } from '@/lib/auth';
@@ -152,6 +153,7 @@ export async function saveSettings(_: State, f: FormData): Promise<State> {
   if (wa && (wa.length < 10 || wa.length > 15)) return { error: 'The WhatsApp number needs at least 10 digits' };
   if (mail && !z.email().safeParse(mail).success) return { error: 'Check the email address' };
   for (const k of ['booking', 'linkedin', 'github', 'instagram']) if (str(f, k) && !/^https:\/\/[^\s]+$/.test(str(f, k))) return { error: 'Links must start with https://' };
+  if (!TYPEFACES.some(t => t[0] === str(f, 'typeface')) || !LIGHTS.some(l => l[0] === str(f, 'light'))) return { error: 'Choose a typeface and a colour' };
   for (const key of SETTING_KEYS) { const value = str(f, key).slice(0, 200); await db.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } }); }
   updateTag('settings'); revalidatePath('/admin/settings');
   return { saved: true };
