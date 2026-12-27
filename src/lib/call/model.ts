@@ -7,7 +7,7 @@ export type Line2 = { from: 'you' | 'ai'; text: string };
 /** Google's model id. It can be changed in .env without touching the code. */
 /* Netlify can put a key of its own here together with an address. That key costs credits and does not work with Google directly, so only your own key counts. */
 const geminiKey = () => process.env.GOOGLE_GEMINI_BASE_URL ? '' : process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 export const modelIsOn = () => Boolean(geminiKey());
 const shape = { type: 'OBJECT', properties: { say: { type: 'STRING' }, speak: { type: 'STRING' }, task: { type: 'STRING', enum: ['none', 'book', 'message', 'check'] }, url: { type: 'STRING' }, projects: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['say', 'speak', 'task'] };
 
@@ -16,7 +16,9 @@ export async function think(text: string, lang: Lang, history: Line2[], w: World
   const key = geminiKey(); if (!key) return null;
   const system = persona(lang, w);
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(9000), body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [...history.slice(-8).map(h => ({ role: h.from === 'you' ? 'user' : 'model', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: shape, maxOutputTokens: 1200, temperature: .5 } }) });
+    const call = (model: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(9000), body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [...history.slice(-8).map(h => ({ role: h.from === 'you' ? 'user' : 'model', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: shape, maxOutputTokens: 1200, temperature: .5 } }) });
+    /* Google retires old models. The answer is then 404, and the next one takes over. */
+    let r = await call(MODELS[0]); if (r.status === 404) r = await call(MODELS[1]);
     if (!r.ok) { console.error('call model', r.status); return null; }
     const j = await r.json(), raw = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('');
     return readThought(raw);
@@ -31,7 +33,7 @@ export const isSigned = (text: string, sign: string) => { const good = signVoice
 export async function talk(text: string): Promise<Buffer | null> {
   const key = geminiKey(); if (!key) return null;
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(15_000), body: JSON.stringify({ model: process.env.GEMINI_VOICE_MODEL || 'gemini-3.1-flash-tts-preview', input: text, response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: process.env.GEMINI_VOICE || 'Sulafat' }] } }) });
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(15_000), body: JSON.stringify({ model: process.env.GEMINI_VOICE_MODEL || 'gemini-3.8-flash-lite-tts', input: text, response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: process.env.GEMINI_VOICE || 'Sulafat' }] } }) });
     if (!r.ok) { console.error('voice model', r.status); return null; }
     const j = await r.json() as { steps?: { content?: { type?: string; data?: string }[] }[] }, data = (j.steps ?? []).flatMap(s => s.content ?? []).filter(c => c.type === 'audio' && c.data).at(-1)?.data; if (!data) return null;
     const b = Buffer.from(data, 'base64'); return b.subarray(0, 4).toString('latin1') === 'RIFF' ? b : wav(b);
