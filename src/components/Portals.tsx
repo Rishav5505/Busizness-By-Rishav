@@ -16,7 +16,7 @@ export function Portals({ slug }: { slug: string }) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || tier() === 'off') return;
     const el = root.current!; let gone = false; setLive(true);
     const f = () => { const b = el.getBoundingClientRect(), lead = innerHeight * .45, p = Math.min(1, Math.max(0, (lead - b.top) / (b.height - innerHeight + lead))), i = Math.min(n - 1, Math.max(0, Math.floor((p - OPEN) / (1 - OPEN) * n))); top.current?.scroll(p); top.current?.show(i); setOn(i); setOpen(p > .2); };
-    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); import('@/three/laptop').then(({ createLaptop }) => { if (gone) return; top.current = createLaptop(cv.current!, items, tier() === 'low', () => setReady(true)); if (!top.current) setLive(false); f(); }).catch(() => setLive(false)); }, { rootMargin: '900px 0px' }); near.observe(el);
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); import('@/three/laptop').then(({ createLaptop }) => { if (gone) return; top.current = createLaptop(cv.current!, items, tier() !== 'high', () => setReady(true)); if (!top.current) setLive(false); f(); }).catch(() => setLive(false)); }, { rootMargin: '900px 0px' }); near.observe(el);
     addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); return () => { gone = true; near.disconnect(); removeEventListener('scroll', f); removeEventListener('resize', f); top.current?.destroy(); top.current = null; };
   }, [items, n]);
   /* In 3D a button moves the page to its part of the scroll, so the two never disagree */

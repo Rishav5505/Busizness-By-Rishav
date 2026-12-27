@@ -10,7 +10,7 @@ export function VoiceOrb({ mood, className }: { mood: Mood; className?: string }
   useEffect(() => { now.current = mood; orb.current?.mood(mood); }, [mood]);
   useEffect(() => {
     if (tier() === 'off') return; let gone = false; const el = cv.current!;
-    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); import('@/three/orb').then(({ createOrb }) => { if (gone) return; orb.current = createOrb(el, tier() === 'low', () => {}); orb.current?.mood(now.current); if (orb.current) setOn(true); }).catch(() => {}); }, { rootMargin: '300px' }); near.observe(el);
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); import('@/three/orb').then(({ createOrb }) => { if (gone) return; orb.current = createOrb(el, tier() !== 'high', () => {}); orb.current?.mood(now.current); if (orb.current) setOn(true); }).catch(() => {}); }, { rootMargin: '300px' }); near.observe(el);
     return () => { gone = true; near.disconnect(); orb.current?.destroy(); orb.current = null; };
   }, []);
   return <div className={cn('orb', `orb-${mood}`, className)} aria-hidden="true"><i /><i /><i /><img src="/3d/orb.webp" alt="" width={900} height={1000} className={cn(on && 'opacity-0')} /><canvas ref={cv} /></div>;

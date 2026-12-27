@@ -10,7 +10,7 @@ import { clean } from '@/lib/call/words';
 import { getOpenDays, getProjects, getSettings } from '@/lib/data';
 
 const zone = z.string().max(60).refine(t => { try { new Intl.DateTimeFormat('en', { timeZone: t }); return true; } catch { return false; } }).catch('Asia/Kolkata');
-const turn = z.object({ text: z.string().trim().min(1).max(1500), lang: z.enum(['en', 'hi']), zone, draft: z.object({ offer: z.enum(['book', 'message']).optional(), task: z.enum(['book', 'message', 'check']).optional(), want: z.enum(['time', 'name', 'email', 'message', 'url', 'confirm']).optional(), name: z.string().max(80).optional(), email: z.string().max(200).optional(), startsAt: z.iso.datetime().optional(), day: z.iso.date().optional(), message: z.string().max(1500).optional(), url: z.string().max(300).optional() }) });
+const turn = z.object({ text: z.string().trim().min(1).max(1500), lang: z.enum(['en', 'hi']), zone, draft: z.object({ offer: z.enum(['book', 'message', 'check']).optional(), task: z.enum(['book', 'message', 'check']).optional(), want: z.enum(['time', 'name', 'email', 'message', 'url', 'confirm']).optional(), name: z.string().max(80).optional(), email: z.string().max(200).optional(), startsAt: z.iso.datetime().optional(), day: z.iso.date().optional(), message: z.string().max(1500).optional(), url: z.string().max(300).optional() }) });
 const past = z.array(z.object({ from: z.enum(['you', 'ai']), text: z.string().max(1500) })).max(12).catch([]);
 
 async function reply(input: Turn, history: unknown): Promise<Reply | { error: string }> {

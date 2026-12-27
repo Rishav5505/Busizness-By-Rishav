@@ -7,14 +7,14 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { currentLight, onLight } from '@/content/look';
 import { shape, STRIDE, type AnyShape, type ShapeName } from './shapes';
 
-export type BlocksProps = { shape: AnyShape; /** more blocks, for words */ count?: number; /** filled with a function that returns the scene as a picture */ snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
+export type BlocksProps = { shape: AnyShape; /** more blocks, for words */ count?: number; /** filled with a function that returns the scene as a picture */ snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; /** the lightest version, for slow phones */ lite?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
 /** Shapes with a front face the visitor. The rest turn slowly. */
 const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16, check: -.35, cap: -.4, car: -.55, bag: -.45, house: -.5, ask: -.35, book: -.3, letter: -.35 };
 /** How far a scene leans towards the visitor */
 const LEAN: Partial<Record<ShapeName, number>> = { cap: .3, car: .2, house: .16, wave: .52, gem: .1 };
 
-function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
-  const name: ShapeName = wanted.startsWith('word:') ? 'hello' : wanted as ShapeName, n = count ? (low ? Math.round(count * .55) : count) : low ? 343 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl, scene, invalidate } = useThree();
+function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lite, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
+  const name: ShapeName = wanted.startsWith('word:') ? 'hello' : wanted as ShapeName, n = count ? (low ? Math.round(count * .55) : count) : lite ? 343 : low ? 512 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl, scene, invalidate } = useThree();
   useEffect(() => { if (snap) snap.current = () => { gl.render(scene, camera); return gl.domElement.toDataURL('image/png'); }; }, [snap, gl, scene, camera]);
   const mesh = useMemo(() => {
     const g = new RoundedBoxGeometry(1, 1, 1, low ? 1 : 2, .09), glow = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage), tint = new InstancedBufferAttribute(new Float32Array(n * 3), 3);
@@ -31,19 +31,25 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, cal
   useEffect(() => { const t = mesh.geometry.getAttribute('aTint'), a = new Color(light[3]), b = new Color(light[4]), c = new Color(); for (let i = 0; i < n; i++) { c.copy(a).lerp(b, (i * 0.618) % 1); t.setXYZ(i, c.r, c.g, c.b); } t.needsUpdate = true; }, [mesh, light, n]);
 
   /* Where the blocks are, where they came from and where they are going */
-  const run = useRef({ to: shape(wanted, n), from: shape(wanted, n).slice(), now: shape(wanted, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  const run = useRef({ to: shape(wanted, n), from: shape(wanted, n).slice(), now: shape(wanted, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, over: 0, life: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
   useEffect(() => { const r = run.current, next = shape(wanted, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; invalidate(); }, [wanted, n, calm, invalidate]);
   useEffect(() => {
     if (calm) return;
-    const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.hover = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
+    const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.over = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
+    /* On a phone the blocks make way for a finger, and the scene turns a little as the page moves */
+    const touch = (e: TouchEvent) => { const b = gl.domElement.getBoundingClientRect(), p = e.touches[0], r = run.current; if (!p || p.clientY < b.top || p.clientY > b.bottom) { r.over = 0; return; } r.over = 1; r.tx = (p.clientX - b.left) / b.width * 2 - 1; r.ty = 1 - (p.clientY - b.top) / b.height * 2; };
+    const lift = () => { run.current.over = 0; }, coarse = matchMedia('(pointer: coarse)').matches;
+    const roll = () => { const r = run.current; if (r.over) return; const b = gl.domElement.getBoundingClientRect(), k = (b.top + b.height / 2) / innerHeight - .5; r.tx = Math.max(-1.2, Math.min(1.2, k * 1.7)); r.ty = Math.max(-1, Math.min(1, k)); };
+    if (coarse) { addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true }); addEventListener('touchend', lift); addEventListener('touchcancel', lift); addEventListener('scroll', roll, { passive: true }); roll(); }
     /* A click or tap on the scene sends a shock wave through the blocks */
     const tap = (e: PointerEvent) => { const b = gl.domElement.getBoundingClientRect(); if ((e.target as Element).closest('a, button, input, textarea, select') || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return; const r = run.current; r.tx = r.px = (e.clientX - b.left) / b.width * 2 - 1; r.ty = r.py = 1 - (e.clientY - b.top) / b.height * 2; r.hit = 0; };
-    addEventListener('pointermove', move, { passive: true }); addEventListener('click', tap as EventListener); return () => { removeEventListener('pointermove', move); removeEventListener('click', tap as EventListener); };
+    addEventListener('pointermove', move, { passive: true }); addEventListener('click', tap as EventListener); return () => { removeEventListener('pointermove', move); removeEventListener('click', tap as EventListener); removeEventListener('touchstart', touch); removeEventListener('touchmove', touch); removeEventListener('touchend', lift); removeEventListener('touchcancel', lift); removeEventListener('scroll', roll); };
   }, [gl, calm]);
 
   useFrame((state, raw) => {
     const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1); r.fill += (fill - r.fill) * (calm ? 1 : 1 - Math.exp(-dt * 3.2));
     const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+    r.hover += (r.over - r.hover) * ease; r.life += raw;
     const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide), p = r.p;
 
     /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
@@ -60,7 +66,7 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, cal
       const o = i * STRIDE, lag = ((i * 7919) % 997) / 997 * .45, k = Math.max(0, Math.min(1, (r.t - lag) / .55)), e = k * k * k * (k * (k * 6 - 15) + 10), arc = Math.sin(e * Math.PI) * .55;
       for (let j = 0; j < STRIDE; j++) now[o + j] = from[o + j] + (to[o + j] - from[o + j]) * e;
       const bob = calm ? 0 : Math.sin(time * .9 + i * 1.7) * .012 * (name === 'cloud' ? 5 : 1); let x = now[o] * (1 + arc), y = now[o + 1] * (1 + arc) + bob, z = now[o + 2] * (1 + arc);
-      const dx = x - r.w.x, dy = y - r.w.y, dz = z - r.w.z, d2 = dx * dx + dy * dy + dz * dz, near = !r.hover ? 0 : Math.max(0, 1 - d2 / .85);
+      const dx = x - r.w.x, dy = y - r.w.y, dz = z - r.w.z, d2 = dx * dx + dy * dy + dz * dz, near = r.hover < .01 ? 0 : Math.max(0, 1 - d2 / .85) * r.hover;
       if (near > 0) { const f = near * near * .42 / Math.sqrt(d2 + .02); x += dx * f; y += dy * f; z += dz * f; }
       if (wave > .002) { const f = wave * 1.9 * Math.exp(-d2 * .22) / Math.sqrt(d2 + .15); x += dx * f; y += dy * f; z += dz * f; }
       if (name === 'rocket' && !calm && y < -1.05) { const f = Math.sin(time * 11 + i * 2.3) * .5 + .5; y -= f * .16; x *= 1 + f * .12; z *= 1 + f * .12; }
@@ -73,8 +79,8 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, cal
     if (lamp.current) lamp.current.intensity += ((name === 'core' ? 22 : name === 'network' ? 8 : 0) - lamp.current.intensity) * ease;
     if (++r.frames === 3) onReady?.();
     if (calm && r.frames % 4) state.invalidate(); // a still scene draws only a few frames
-    /* Under about 20 frames a second for half a second: tell the page, so it can use a lighter version */
-    if (r.frames > 4 && !calm) { r.late = raw > .05 && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 12) onSlow?.(); }
+    /* Slow for about a second: tell the page, so it can use a lighter version. The first moments do not count, because the page is still loading then. */
+    if (r.life > 2.5 && !calm) { r.late = raw > (lite ? .11 : .05) && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 20) onSlow?.(); }
   });
   return <group ref={group}><primitive object={mesh} /><pointLight ref={lamp} color={light[3]} intensity={26} distance={5} decay={2} /></group>;
 }
@@ -97,12 +103,12 @@ function Dust({ count, calm }: { count: number; calm?: boolean }) {
 export default function Blocks({ live, ...p }: BlocksProps & { live: boolean }) {
   const [light, set] = useState<readonly string[]>(currentLight); useEffect(() => onLight(() => set(currentLight())), []);
   return (
-    <Canvas frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.low ? 1.5 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.low, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
+    <Canvas frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.lite ? 1.25 : p.low ? 2 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.lite, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
       <Field {...p} light={light} />
       {p.dust && <Dust count={p.low ? 220 : 620} calm={p.calm} />}
       <directionalLight position={[3, 5, 4]} intensity={1.1} color="#dfe6ff" />
       {/* Studio lights drawn in code, so no light map has to be downloaded */}
-      <Environment key={light[0]} resolution={p.low ? 64 : 128} frames={1}>
+      <Environment key={light[0]} resolution={p.lite ? 64 : 128} frames={1}>
         <Lightformer form="rect" intensity={3.2} color="#ffffff" position={[0, 6, 2]} rotation-x={Math.PI / 2} scale={[9, 2.2, 1]} />
         <Lightformer form="rect" intensity={5} color={light[3]} position={[-6, .5, 1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} />
         <Lightformer form="rect" intensity={3.4} color={light[4]} position={[6, -1, 0]} rotation-y={-Math.PI / 2} scale={[6, 1.6, 1]} />

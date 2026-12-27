@@ -50,7 +50,7 @@ export function createLaptop(canvas: HTMLCanvasElement, items: LaptopItem[], low
     if (i === 0 && !shown) { shown = true; wake(); onReady(); }
   }; im.src = it.image; });
 
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1.5 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
+  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
   const frame = (t: number) => {
     raf = 0; if (dead || !seen) return; const dt = Math.min((t - last) / 1000, .05); last = t; clock += dt;
     now += (p - now) * (1 - Math.exp(-dt * 7)); mx += (tx - mx) * (1 - Math.exp(-dt * 4)); my += (ty - my) * (1 - Math.exp(-dt * 4)); if (m < 1) m = Math.min(1, m + dt / .95);
