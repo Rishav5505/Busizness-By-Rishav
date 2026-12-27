@@ -6,7 +6,7 @@ import type { Lang, World } from './types';
 export type Line2 = { from: 'you' | 'ai'; text: string };
 /** Google's model id. It can be changed in .env without touching the code. */
 /* Netlify can put a key of its own here together with an address. That key costs credits and does not work with Google directly, so only your own key counts. */
-const geminiKey = () => process.env.GOOGLE_GEMINI_BASE_URL ? '' : process.env.GEMINI_API_KEY;
+const geminiKey = () => { const k = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, ''); return k?.startsWith('eyJ') || (process.env.GOOGLE_GEMINI_BASE_URL && !/^(AIza|AQ\.)/.test(k ?? '')) ? '' : k; };
 const MODELS = [process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 export const modelIsOn = () => Boolean(geminiKey());
 const shape = { type: 'OBJECT', properties: { say: { type: 'STRING' }, speak: { type: 'STRING' }, task: { type: 'STRING', enum: ['none', 'book', 'message', 'check'] }, url: { type: 'STRING' }, projects: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['say', 'speak', 'task'] };
