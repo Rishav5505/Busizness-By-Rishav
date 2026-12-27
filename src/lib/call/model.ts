@@ -18,10 +18,11 @@ export async function think(text: string, lang: Lang, history: Line2[], w: World
   try {
     const call = (model: string) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(9000), body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [...history.slice(-8).map(h => ({ role: h.from === 'you' ? 'user' : 'model', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: shape, maxOutputTokens: 1200, temperature: .5 } }) });
     /* Google retires old models. The answer is then 404, and the next one takes over. */
-    let r = await call(MODELS[0]); if (r.status === 404) r = await call(MODELS[1]);
-    if (!r.ok) { console.error('call model', r.status); return null; }
-    const j = await r.json(), raw = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('');
-    return readThought(raw);
+    let model = MODELS[0], r = await call(model); if (r.status === 404) r = await call(model = MODELS[1]);
+    const read = async () => { if (!r.ok) { console.error('call model', r.status); return null; } const j = await r.json(), raw = (j?.candidates?.[0]?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('');
+    return readThought(raw); };
+    /* An English answer on a Hindi call gets one more try, and after that the fixed Hindi answers take over */
+    const wrong = (t: Thought | null) => Boolean(t) && lang === 'hi' && !/[ऀ-ॿ]/.test(t!.speak); let t = await read(); if (wrong(t)) { r = await call(model); t = await read(); } return wrong(t) ? null : t;
   } catch (e) { console.error('call model failed', e instanceof Error ? e.name : ''); return null; }
 }
 

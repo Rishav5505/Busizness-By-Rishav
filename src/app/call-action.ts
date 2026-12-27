@@ -27,6 +27,8 @@ async function reply(input: Turn, history: unknown): Promise<Reply | { error: st
     const keep = { name: t.draft.name, email: t.draft.email };
     /* The rules understood a day, a time or an address, so their answer is already further along */
     if (idea.task && plain.draft.task === idea.task) return plain;
+    /* A message starts only when the caller asks for one. Otherwise she answers first and a plain yes starts it. */
+    if (idea.task === 'message') return { say: idea.say, speak: idea.speak, lang: t.lang, draft: { ...keep, offer: 'message' } };
     if (idea.task) return ask({ ...keep, task: idea.task, url: idea.task === 'check' ? idea.url : undefined }, t.lang, w, t.zone, [idea.say, idea.say, idea.speak]);
     const items = w.projects.filter(p => idea.projects.includes(p.slug)).slice(0, 3);
     return { say: idea.say, speak: idea.speak, lang: t.lang, draft: keep, ...(items.length && { card: { kind: 'projects' as const, items } }) };

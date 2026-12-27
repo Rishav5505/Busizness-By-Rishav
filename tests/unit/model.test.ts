@@ -9,6 +9,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe('the AI model', () => {
   it('is not called without a key', async () => { vi.stubEnv('GEMINI_API_KEY', ''); answers({}); expect(await think('hi', 'en', [], w)).toBeNull(); expect(fetch).not.toHaveBeenCalled(); });
   it('reads a good answer and ignores unknown jobs', async () => { vi.stubEnv('GEMINI_API_KEY', 'test'); answers({ say: 'Hello', speak: '', task: 'delete_everything', projects: ['a', 3] }); expect(await think('hi', 'en', [], w)).toEqual({ say: 'Hello', speak: 'Hello', task: undefined, url: undefined, projects: ['a'] }); });
+  it('does not answer in English on a Hindi call', async () => { vi.stubEnv('GEMINI_API_KEY', 'test'); answers({ say: 'We can help', speak: 'We can help', task: 'none' }); expect(await think('dukaan hai', 'hi', [], w)).toBeNull(); expect(fetch).toHaveBeenCalledTimes(2); answers({ say: 'Zaroor', speak: 'ज़रूर', task: 'none' }); expect((await think('dukaan hai', 'hi', [], w))?.say).toBe('Zaroor'); });
   it('falls back when the model fails or talks nonsense', async () => { vi.stubEnv('GEMINI_API_KEY', 'test'); const log = vi.spyOn(console, 'error').mockImplementation(() => {}); answers({}, false); expect(await think('hi', 'en', [], w)).toBeNull(); answers('not json'); expect(await think('hi', 'en', [], w)).toBeNull(); log.mockRestore(); });
 });
 
