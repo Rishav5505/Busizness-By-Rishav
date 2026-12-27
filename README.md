@@ -56,6 +56,18 @@ Website: http://localhost:3000. Admin panel: http://localhost:3000/admin
 4. Case studies show a marked placeholder for results. Replace it in `src/app/(site)/work/[slug]/page.tsx` once you have approved numbers.
 5. Have the privacy policy and terms checked for your country.
 
+## Deploy for free: Netlify with Neon
+
+Netlify's Free plan allows commercial projects, and it runs the pages and the backend together. `netlify.toml` holds the settings.
+
+1. Create a project on [neon.tech](https://neon.tech) and copy the **pooled** connection string.
+2. On [app.netlify.com](https://app.netlify.com), choose **Add new project**, then **Import an existing project**, and pick this repository.
+3. Add the environment variables `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10 or more characters).
+4. Deploy. The build creates the tables, the starting content and the first admin.
+5. After you connect your own domain, set `SITE_URL` to it and deploy again.
+
+The Free plan has a monthly credit limit. The site pauses until the next month when it is used up, and every production deploy uses credits, so push several changes together.
+
 ## Deploy to Vercel with Neon
 
 1. Create a project on [neon.tech](https://neon.tech) and copy the **pooled** connection string.

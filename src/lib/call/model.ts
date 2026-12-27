@@ -5,13 +5,15 @@ import type { Lang, World } from './types';
 
 export type Line2 = { from: 'you' | 'ai'; text: string };
 /** Google's model id. It can be changed in .env without touching the code. */
+/* Netlify can put a key of its own here together with an address. That key costs credits and does not work with Google directly, so only your own key counts. */
+const geminiKey = () => process.env.GOOGLE_GEMINI_BASE_URL ? '' : process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
-export const modelIsOn = () => Boolean(process.env.GEMINI_API_KEY);
+export const modelIsOn = () => Boolean(geminiKey());
 const shape = { type: 'OBJECT', properties: { say: { type: 'STRING' }, speak: { type: 'STRING' }, task: { type: 'STRING', enum: ['none', 'book', 'message', 'check'] }, url: { type: 'STRING' }, projects: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['say', 'speak', 'task'] };
 
 /** Free conversation. The model only chooses words and suggests a job. The fixed code asks for the details, and nothing is sent before the caller says yes. */
 export async function think(text: string, lang: Lang, history: Line2[], w: World): Promise<Thought | null> {
-  const key = process.env.GEMINI_API_KEY; if (!key) return null;
+  const key = geminiKey(); if (!key) return null;
   const system = persona(lang, w);
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(9000), body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [...history.slice(-8).map(h => ({ role: h.from === 'you' ? 'user' : 'model', parts: [{ text: h.text }] })), { role: 'user', parts: [{ text }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: shape, maxOutputTokens: 1200, temperature: .5 } }) });
@@ -22,12 +24,12 @@ export async function think(text: string, lang: Lang, history: Line2[], w: World
 }
 
 /* The voice route only reads out what this server wrote, so nobody can use your key to read other texts */
-export const signVoice = (text: string) => process.env.GEMINI_API_KEY ? createHmac('sha256', process.env.GEMINI_API_KEY).update(`voice:${text}`).digest('base64url') : undefined;
+export const signVoice = (text: string) => { const key = geminiKey(); return key ? createHmac('sha256', key).update(`voice:${text}`).digest('base64url') : undefined; };
 export const isSigned = (text: string, sign: string) => { const good = signVoice(text); return Boolean(good) && good!.length === sign.length && timingSafeEqual(Buffer.from(good!), Buffer.from(sign)); };
 
 /** Turns one line into natural speech (a WAV file) */
 export async function talk(text: string): Promise<Buffer | null> {
-  const key = process.env.GEMINI_API_KEY; if (!key) return null;
+  const key = geminiKey(); if (!key) return null;
   try {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(15_000), body: JSON.stringify({ model: process.env.GEMINI_VOICE_MODEL || 'gemini-3.1-flash-tts-preview', input: text, response_format: { type: 'audio' }, generation_config: { speech_config: [{ voice: process.env.GEMINI_VOICE || 'Sulafat' }] } }) });
     if (!r.ok) { console.error('voice model', r.status); return null; }

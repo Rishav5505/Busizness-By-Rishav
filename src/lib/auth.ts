@@ -38,7 +38,7 @@ export async function requireAdmin() {
 
 /** Returns false once the same visitor has done something too many times */
 export async function allow(action: string, limit: number, minutes: number) {
-  const h = await headers(), ip = h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
+  const h = await headers(), ip = (process.env.SITE_ID ? h.get('x-nf-client-connection-ip') : null) ?? h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local';
   const key = `${action}:${sha(ip).slice(0, 24)}`, resetAt = new Date(Date.now() + minutes * 6e4), db = await getDb();
   await db.delete(rateLimits).where(lt(rateLimits.resetAt, new Date()));
   const [r] = await db.insert(rateLimits).values({ key, resetAt }).onConflictDoUpdate({ target: rateLimits.key, set: { count: sql`${rateLimits.count} + 1` } }).returning();
