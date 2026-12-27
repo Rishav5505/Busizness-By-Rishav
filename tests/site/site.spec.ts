@@ -67,3 +67,7 @@ test('without 3D support the picture stays and the page works', async ({ playwri
   for (const u of ['/', '/?3d=on', '/services?3d=on']) { await p.goto(baseURL + u); await p.waitForTimeout(3500); await expect(p.locator('h1')).toBeVisible(); await expect(p.locator('.scene > img').first()).toHaveCSS('opacity', '1'); }
   expect(bad).toEqual([]); await b.close();
 });
+test('assistant example: answers, shows sources and waits for approval', async ({ page: p }) => {
+  await p.goto('/'); await p.getByRole('button', { name: 'Give me 60% off' }).click(); await expect(p.getByText('Stopped by a rule')).toBeVisible(); await expect(p.getByText('Pricing rules')).toBeVisible(); await expect(p.getByText('Waiting for a person')).toBeVisible();
+  await p.getByRole('button', { name: 'Pass it to a manager' }).click(); await expect(p.getByText('because you approved it')).toBeVisible(); await p.getByRole('button', { name: 'Replay' }).click(); await expect(p.getByText('Waiting for a person')).toBeVisible();
+});

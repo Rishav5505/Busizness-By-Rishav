@@ -7,6 +7,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { shape, STRIDE, type ShapeName } from './shapes';
 
 export type BlocksProps = { shape: ShapeName; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; calm?: boolean; dust?: boolean; onReady?: () => void; onSlow?: () => void };
+/** Shapes with a front face the visitor. The rest turn slowly. */
+const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16 };
 const BLUE = new Color('#1f4dff'), VIOLET = new Color('#6a35ff');
 
 function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onSlow }: BlocksProps) {
@@ -25,23 +27,26 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
   useEffect(() => () => { mesh.geometry.dispose(); (mesh.material as MeshStandardMaterial).dispose(); mesh.dispose(); }, [mesh]);
 
   /* Where the blocks are, where they came from and where they are going */
-  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  const run = useRef({ to: shape(name, n), from: shape(name, n).slice(), now: shape(name, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, hit: 9, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
   useEffect(() => { const r = run.current, next = shape(name, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; }, [name, n, calm]);
   useEffect(() => {
     if (calm) return;
     const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.hover = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
-    addEventListener('pointermove', move, { passive: true }); return () => removeEventListener('pointermove', move);
+    /* A click or tap on the scene sends a shock wave through the blocks */
+    const tap = (e: PointerEvent) => { const b = gl.domElement.getBoundingClientRect(); if ((e.target as Element).closest('a, button, input, textarea, select') || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return; const r = run.current; r.tx = r.px = (e.clientX - b.left) / b.width * 2 - 1; r.ty = r.py = 1 - (e.clientY - b.top) / b.height * 2; r.hit = 0; };
+    addEventListener('pointermove', move, { passive: true }); addEventListener('click', tap as EventListener); return () => { removeEventListener('pointermove', move); removeEventListener('click', tap as EventListener); };
   }, [gl, calm]);
 
   useFrame((state, raw) => {
     const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1);
     const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
-    const flat = name === 'screen' || name === 'phone', wide = size.width / size.height, fit = Math.max(1, 1.02 / wide), p = r.p;
+    const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide), p = r.p;
 
     /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
     camera.position.set(Math.sin(p * 2.4) * 1.5 * (1 - p), .5 + Math.sin(p * Math.PI) * 1.1 - r.py * .15, (7.3 + Math.sin(p * Math.PI) * 1.2) * fit); camera.lookAt(0, 0, 0);
-    const turn = flat ? -.42 + r.px * .22 + Math.sin(time * .4) * .06 : .62 + time * .1 + r.px * .3, tilt = flat ? -.05 - r.py * .1 : .34 - r.py * .16;
-    g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.position.set(offset[0] * (wide > 1 ? 1 : 0), offset[1], 0);
+    const turn = front !== undefined ? front + r.px * .22 + Math.sin(time * .4) * .06 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .1 + r.px * .3, tilt = front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
+    g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.position.set(offset[0] * (wide > 1 ? 1 : 0), offset[1] + (name === 'rocket' && !calm ? Math.sin(time * 1.3) * .1 : 0), 0);
+    r.hit = Math.min(r.hit + dt, 9); const wave = r.hit < 2.4 ? Math.exp(-r.hit * 2.1) * Math.sin(Math.min(r.hit * 7, Math.PI / 2)) : 0;
 
     /* Blocks near the pointer move out of its way */
     r.w.set(r.px * 2.5 * wide - g.position.x, r.py * 2.5 - g.position.y, .9).applyQuaternion(r.inv.copy(g.quaternion).invert());
@@ -52,8 +57,10 @@ function Field({ shape: name, progress, offset = [0, 0], low, calm, onReady, onS
       const bob = calm ? 0 : Math.sin(time * .9 + i * 1.7) * .012 * (name === 'cloud' ? 5 : 1); let x = now[o] * (1 + arc), y = now[o + 1] * (1 + arc) + bob, z = now[o + 2] * (1 + arc);
       const dx = x - r.w.x, dy = y - r.w.y, dz = z - r.w.z, d2 = dx * dx + dy * dy + dz * dz, near = !r.hover ? 0 : Math.max(0, 1 - d2 / .85);
       if (near > 0) { const f = near * near * .42 / Math.sqrt(d2 + .02); x += dx * f; y += dy * f; z += dz * f; }
-      r.v.set(x, y, z); r.s.set(now[o + 3] || 1e-4, now[o + 4] || 1e-4, now[o + 5] || 1e-4); const spin = arc * 2.4 + near * .5; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
-      mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35);
+      if (wave > .002) { const f = wave * 1.9 * Math.exp(-d2 * .22) / Math.sqrt(d2 + .15); x += dx * f; y += dy * f; z += dz * f; }
+      if (name === 'rocket' && !calm && y < -1.05) { const f = Math.sin(time * 11 + i * 2.3) * .5 + .5; y -= f * .16; x *= 1 + f * .12; z *= 1 + f * .12; }
+      r.v.set(x, y, z); r.s.set(now[o + 3] || 1e-4, now[o + 4] || 1e-4, now[o + 5] || 1e-4); const spin = arc * 2.4 + near * .5 + wave * 1.6; r.q.set(Math.sin(i) * Math.sin(spin / 2), Math.cos(i) * Math.sin(spin / 2), 0, Math.cos(spin / 2)).normalize();
+      mesh.setMatrixAt(i, r.m.compose(r.v, r.q, r.s)); glow.setX(i, now[o + 6] * (.78 + (calm ? 0 : .22 * Math.sin(time * 1.6 + i))) + near * .35 + wave * .8);
     }
     mesh.instanceMatrix.needsUpdate = true; glow.needsUpdate = true;
     if (lamp.current) lamp.current.intensity += ((name === 'core' ? 22 : name === 'network' ? 8 : 0) - lamp.current.intensity) * ease;

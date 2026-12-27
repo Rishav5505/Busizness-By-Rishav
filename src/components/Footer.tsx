@@ -16,7 +16,7 @@ export function Footer({ s }: { s: Settings }) {
         <div><h2 className="mb-3 text-[1rem] tracking-normal text-soft">Reach us</h2><ul>{reach.map(([h, n]) => <li key={h}><a href={h} className="inline-flex min-h-11 items-center gap-1.5 break-all underline-offset-4 hover:underline">{n}{h.startsWith('https') && <ArrowUpRight className="size-4 text-soft" aria-hidden="true" />}</a></li>)}{!reach.length && <li><Link href="/contact" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Send a message</Link></li>}</ul>{s.address && <p className="mt-3 text-soft">{s.address}</p>}</div>
       </div>
       <div className="wrap mt-16 flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line pt-6 text-[.97rem] text-soft"><p>© {new Date().getFullYear()} {s.brand}</p><p className="flex gap-6"><Link href="/privacy" className="hover:text-ink">Privacy</Link><Link href="/terms" className="hover:text-ink">Terms</Link></p></div>
-      <div className="mt-6 overflow-hidden"><p data-up aria-hidden="true" className="-mb-[.1em] bg-linear-to-b from-[#2f5cff] to-[#0d0f14] bg-clip-text text-center leading-[.95] font-[600] tracking-[-.06em] whitespace-nowrap text-transparent select-none" style={{ fontSize: `${Math.min(20, 172 / s.brand.length)}vw` }}>{s.brand}</p></div>
+      <div className="mt-6 overflow-hidden"><p data-up aria-hidden="true" className="-mb-[.1em] bg-linear-to-b from-[#2f5cff] to-[#0d0f14] bg-clip-text text-center leading-[.95] font-[750] tracking-[-.05em] [font-stretch:125%] whitespace-nowrap text-transparent select-none" style={{ fontSize: `${Math.min(17, 140 / s.brand.length)}vw` }}>{s.brand}</p></div>
     </footer>
   );
 }

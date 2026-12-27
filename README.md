@@ -7,7 +7,8 @@ A dark, 3D-led website for an AI and software company, with a lead pipeline behi
 ## What is inside
 
 - **Pages:** Home, About, Services, Solutions, Work, case studies, Technologies, Blog, Careers, Contact, Privacy, Terms
-- **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer.
+- **3D:** one set of 729 metal blocks forms every scene. In the opening scene, scrolling takes a cube apart and rebuilds it as a screen. The blocks react to the pointer, and a click or tap sends a shock wave through them. On the way down they become a magnifying glass, a building, a rocket, a globe and a word.
+- **Assistant example:** a scripted conversation that looks things up, shows its sources and waits for a person to approve
 - **Leads:** message, project and job application forms, a call calendar in the visitor's time zone, newsletter with confirmation, WhatsApp link, email alerts
 - **Admin panel** at `/admin`: enquiries, calls, blog, projects (with GitHub import), newsletter, settings
 - **Seven demo websites** in `public/demos`, two of them in 3D

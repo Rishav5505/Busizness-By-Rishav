@@ -4,6 +4,8 @@ import type { ShapeName } from '@/components/three/shapes';
 export const BRAND = 'Rishav Labs'; // working name: change it in /admin/settings
 export const TAGLINE = 'AI, software and 3D web engineering';
 
+export const STATEMENT = 'Most software asks people to change how they work. We start with how they already work, then take away the slow parts.';
+
 export const NAV = [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies'], ['/blog', 'Blog'], ['/about', 'About']] as const;
 
 export type Service = { id: string; title: string; line: string; text: string; gets: string[]; fits: string; shape: ShapeName };
