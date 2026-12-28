@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Component, useEffect, useRef, useState, type RefObject } from 'react';
+import { lightHome, lightOf, LIGHTS } from '@/content/look';
 import type { AnyShape, ShapeName } from './shapes';
 
 const Blocks = dynamic(() => import('./Blocks'), { ssr: false }), Flat = dynamic(() => import('./Flat'), { ssr: false });
@@ -29,7 +30,9 @@ export function tier(): Tier {
 
 /** A still picture first. The 3D scene loads when it is near, fades in, and pauses when it is out of sight. */
 export function Scene({ shape, count, snap, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: AnyShape; count?: number; snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
-  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier | null>(null), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false), [again, setAgain] = useState(0);
+  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier | null>(null), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false), [again, setAgain] = useState(0), [light, setLight] = useState<readonly string[]>(LIGHTS[0]);
+  /* The scene takes the light of its part of the page, and follows when that changes */
+  useEffect(() => { const home = lightHome(box.current!), f = () => setLight(lightOf(home)), mo = new MutationObserver(f); f(); mo.observe(home, { attributes: true, attributeFilter: ['data-light'] }); return () => mo.disconnect(); }, []);
   useEffect(() => {
     const el = box.current!; let seen = false;
     const sync = () => setLive(seen && !document.hidden);
@@ -43,8 +46,8 @@ export function Scene({ shape, count, snap, progress, offset, dust, fill, classN
     <div ref={box} className={`scene ${ready ? 'scene-on' : ''} ${className}`} aria-hidden="true">
       <img src={`/3d/${poster ?? (shape.startsWith('word:') ? 'hello' : shape)}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />
       {/* Without WebGL the same blocks are drawn on a plain canvas */}
-      {near && t === 'off' && <Flat shape={shape} count={count} snap={snap} progress={progress} offset={offset} fill={fill} calm={calm} live={live} onReady={() => setReady(true)} />}
-      {near && t && t !== 'off' && <Safe key={`${t}${again}`} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} count={count} snap={snap} progress={progress} offset={offset} dust={dust} fill={fill} low={t !== 'high'} lite={t === 'lite'} calm={calm} live={live} onReady={() => setReady(true)} onLost={() => { setReady(false); if (again < 4) setAgain(again + 1); }} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : t === 'low' ? 'lite' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
+      {near && t === 'off' && <Flat light={light} shape={shape} count={count} snap={snap} progress={progress} offset={offset} fill={fill} calm={calm} live={live} onReady={() => setReady(true)} />}
+      {near && t && t !== 'off' && <Safe key={`${t}${again}`} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks light={light} shape={shape} count={count} snap={snap} progress={progress} offset={offset} dust={dust} fill={fill} low={t !== 'high'} lite={t === 'lite'} calm={calm} live={live} onReady={() => setReady(true)} onLost={() => { setReady(false); if (again < 4) setAgain(again + 1); }} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : t === 'low' ? 'lite' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
     </div>
   );
 }

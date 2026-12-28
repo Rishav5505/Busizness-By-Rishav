@@ -1,3 +1,4 @@
+import type { Tone } from './look';
 import type { ShapeName } from '@/components/three/shapes';
 
 /** Everything the public pages say that is not in the database. Edit the text here. */
@@ -5,7 +6,6 @@ export const BRAND = 'Rishav Labs'; // working name: change it in /admin/setting
 export const TAGLINE = 'AI, software and 3D web engineering';
 
 /** The four ideas in the scrolling scene. Words between *stars* use the serif. */
-export const BELIEFS = [['Good software feels *simple*', 'It takes a tangle and leaves you with one clear path.'], ['First, we *listen*', 'The people who do the work know where the time goes.'], ['Then we *test* early', 'You try it while changes are still cheap.'], ['And keep what *helps*', 'Everything else gets cut.']] as const;
 
 export const NAV = [['/services', 'Services'], ['/solutions', 'Solutions'], ['/work', 'Work'], ['/technologies', 'Technologies'], ['/blog', 'Blog'], ['/about', 'About']] as const;
 
@@ -62,3 +62,7 @@ export const TIMELINES = ['As soon as possible', 'In 1 to 3 months', 'In 3 to 6 
 export const TESTIMONIALS: { quote: string; name: string; role: string }[] = [];
 /** Add open roles here. While this is empty, the careers page takes general applications. */
 export const JOBS: { title: string; type: string; place: string; text: string }[] = [];
+
+/** Every service, industry, step and page has its own light, so no two look the same */
+export const TONE: Record<string, Tone> = { ai: 'violet', web: 'blue', software: 'green', '3d': 'pink', mobile: 'orange', cloud: 'sea', education: 'orange', travel: 'green', commerce: 'pink', services: 'sea', operations: 'violet' };
+export const STEP_TONES: Tone[] = ['sea', 'violet', 'pink', 'orange'];

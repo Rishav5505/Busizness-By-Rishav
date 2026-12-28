@@ -12,7 +12,7 @@ const COLS = [['Company', [['/about', 'About'], ['/careers', 'Careers'], ['/blog
 export function Footer({ s }: { s: Settings }) {
   const reach = [s.email && [`mailto:${s.email}`, s.email], s.phone && [`tel:${s.phone.replace(/[^\d+]/g, '')}`, s.phone], s.whatsapp && [waLink(s.whatsapp, `Hello ${s.brand}, I would like to talk about a project.`), 'WhatsApp'], s.linkedin && [s.linkedin, 'LinkedIn'], s.github && [s.github, 'GitHub'], s.instagram && [s.instagram, 'Instagram']].filter(Boolean) as [string, string][];
   return (
-    <footer className="flood mt-[clamp(70px,11vw,170px)] pt-14 sm:pt-20"><Steps className="text-blue" /><Cubes set="a" className="cubes-pale" />
+    <footer className="flood mt-[clamp(70px,11vw,170px)] pt-14 sm:pt-20"><Steps className="text-blue" /><Cubes set="d" className="cubes-pale max-lg:hidden" />
       <div className="wrap relative grid gap-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr_.9fr]">
         <div><p className="h-md mb-8 max-w-[14ch]">{TAGLINE}</p><Subscribe /><div className="mt-6 flex flex-wrap items-center gap-3 text-soft">Change the light<LightSwitch /></div></div>
         {COLS.map(([t, l]) => <nav key={t} aria-label={t}><h2 className="mb-3 text-[1rem] tracking-normal text-soft">{t}</h2><ul>{l.map(([h, n]) => <li key={h}><Link href={h} className="big caps inline-flex min-h-11 items-center text-[1.45rem] leading-none! underline-offset-4 hover:underline">{n}</Link></li>)}</ul></nav>)}
