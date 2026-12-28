@@ -16,14 +16,14 @@ export default function Flat({ shape: wanted, count, snap, progress, offset = [0
   useEffect(() => { now.current = { wanted, progress, fill, live, calm, onReady, ox: offset[0], oy: offset[1] }; wake.current(); });
   useEffect(() => {
     const el = cv.current!, g = el.getContext('2d'); if (!g) return; if (snap) snap.current = () => el.toDataURL('image/png');
-    const at = shape(now.current.wanted, n).slice(); let name = now.current.wanted, to = shape(name, n), from = to.slice(), t = 1, raf = 0, last = 0, time = 0, w = 0, h = 0, ry = NaN, rx = 0, p = 0, full = now.current.fill, px = 0, py = 0, tx = 0, ty = 0, over = 0, hover = 0, hit = 9, soft = 1, frames = 0, cost = 0, res = Math.min(devicePixelRatio || 1, 1.5);
+    const at = shape(now.current.wanted, n).slice(); let name = now.current.wanted, to = shape(name, n), from = to.slice(), t = 1, raf = 0, last = 0, time = 0, w = 0, h = 0, ry = NaN, rx = 0, p = 0, full = now.current.fill, px = 0, py = 0, tx = 0, ty = 0, over = 0, hover = 0, hit = 9, soft = 1, frames = 0, shown = false, cost = 0, res = Math.min(devicePixelRatio || 1, 1.5);
     let blue: RGB, violet: RGB; const paint = () => { const l = currentLight(); blue = rgb(l[3]); violet = rgb(l[4]); wake.current(); };
     const size = () => { w = el.clientWidth; h = el.clientHeight; el.width = Math.round(w * res); el.height = Math.round(h * res); wake.current(); };
     const order = Array.from({ length: n }, (_, i) => i), P = new Float32Array(n * 3), deep = new Float32Array(n), S = new Float32Array(n * 4);
     const draw = () => {
       raf = 0; const c = now.current; if (!w || !h) return; /* One clock only: in some browsers the time given to a frame differs from this one */ const start = performance.now(), dt = Math.max(0, Math.min((start - last) / 1000, .05)); last = start; if (!c.calm) time += dt;
       if (c.wanted !== name) { name = c.wanted; from = at.slice(); to = shape(name, n); t = c.calm ? 1 : 0; } t = Math.min(1, t + dt / 1.9);
-      const kind = (name.startsWith('word:') ? 'hello' : name) as ShapeName, ease = c.calm ? 1 : 1 - Math.exp(-dt * 4); px += (tx - px) * ease; py += (ty - py) * ease; hover += (over - hover) * ease; p += ((c.progress?.current ?? 0) - p) * (c.calm ? 1 : 1 - Math.exp(-dt * 7)); full += (c.fill - full) * (c.calm ? 1 : 1 - Math.exp(-dt * 3.2));
+      const kind = (name.startsWith('word:') ? 'hello' : name) as ShapeName, ease = c.calm ? 1 : 1 - Math.exp(-dt * 4); px += (tx - px) * ease; py += (ty - py) * ease; hover += (over - hover) * ease; p += ((c.progress?.current || 0) - p) * (c.calm ? 1 : 1 - Math.exp(-dt * 7)); full += (c.fill - full) * (c.calm ? 1 : 1 - Math.exp(-dt * 3.2));
       const wide = w / h, fit = Math.max(kind === 'hello' ? .82 : 1, (kind === 'hello' ? 1.2 : 1.02) / wide) * (kind === 'core' && c.ox > 0 && wide > 1 ? 1.13 : 1), front = FRONT[kind], turn = front !== undefined ? front + px * .4 + Math.sin(time * .7) * .2 : kind === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + px * .5 : .62 + time * .22 + px * .55, tilt = LEAN[kind] !== undefined ? LEAN[kind]! - py * .12 : front !== undefined ? -.05 - py * .1 : kind === 'rocket' ? .06 : .34 - py * .16, glide = c.calm || Number.isNaN(ry) ? 1 : 1 - Math.exp(-dt * 3);
       ry = Number.isNaN(ry) ? turn : ry + (turn - ry) * glide; rx += (tilt - rx) * glide; hit = Math.min(hit + dt, 9); const wave = hit < 2.4 ? Math.exp(-hit * 2.1) * Math.sin(Math.min(hit * 7, Math.PI / 2)) * soft : 0;
       /* The camera, as in the WebGL scene */
@@ -50,7 +50,8 @@ export default function Flat({ shape: wanted, count, snap, progress, offset = [0
           const css = (v: RGB, o = 1) => `rgba(${v[0] | 0},${v[1] | 0},${v[2] | 0},${o})`; g.fillStyle = css(col); g.fill(); g.strokeStyle = css(mix(mix(col, blue, .35), WHITE, .16 + top * .5 + left * .2), .25 + .5 * far); g.lineWidth = Math.max(.7, focal / (dist - z) * Math.min(a, b) * .07); g.stroke();
         }
       }
-      if (++frames === 2) c.onReady?.();
+      /* The still picture goes only when something was really drawn */
+      frames++; if (!shown && frames % 10 === 2) { try { const d = g.getImageData(0, Math.round(el.height * .2), el.width, Math.round(el.height * .6)).data; for (let i = 3; i < d.length; i += 40) if (d[i]) { shown = true; break; } } catch { shown = true; } if (shown) c.onReady?.(); }
       /* A slow computer gets a coarser picture, never a frozen one */
       cost += (performance.now() - start - cost) * .1; if (frames > 40 && cost > 24 && res > .7) { res *= .8; frames = 10; cost = 12; size(); }
       if (c.live && !c.calm) wake.current(); else if (c.calm && frames < 4) wake.current();

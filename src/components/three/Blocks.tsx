@@ -47,7 +47,7 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lit
 
   useFrame((state, raw) => {
     const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1); r.fill += (fill - r.fill) * (calm ? 1 : 1 - Math.exp(-dt * 3.2));
-    const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+    const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current || 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
     r.hover += (r.over - r.hover) * ease; r.life += raw;
     const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide) * (name === 'core' && offset[0] > 0 && wide > 1 ? 1.13 : 1), p = r.p;
 

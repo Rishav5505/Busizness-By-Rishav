@@ -9,7 +9,7 @@ const SHAPES = ['knot', 'wave', 'check', 'gem'] as const;
 /** One idea at a time. The blocks take a new shape for each one while you scroll. */
 export function Belief() {
   const root = useRef<HTMLElement>(null), [on, setOn] = useState(0);
-  useEffect(() => { const f = () => { const el = root.current!, p = -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight); setOn(Math.max(0, Math.min(BELIEFS.length - 1, Math.floor(p * BELIEFS.length)))); }; f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
+  useEffect(() => { const f = () => { const el = root.current!, p = -el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - innerHeight); setOn(Math.max(0, Math.min(BELIEFS.length - 1, Math.floor(p * BELIEFS.length)))); }; f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   return (
     <section ref={root} className="belief relative" aria-label="How we think">
       <div className="top-0 h-svh min-h-[560px] overflow-hidden [.js_&]:sticky">

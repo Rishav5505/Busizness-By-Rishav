@@ -64,6 +64,8 @@ test('menu, demo and search files', async ({ browser, request }) => {
 });
 test('without 3D support the blocks still move and the page works', async ({ playwright, baseURL }) => {
   const b = await playwright.chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--disable-3d-apis'] }), p = await b.newPage({ reducedMotion: 'no-preference' }), bad: string[] = []; p.on('pageerror', e => bad.push(e.message));
+  /* A page that is measured before its styles arrive must not lose the scene */
+  await p.addInitScript(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')!; Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { get(this: HTMLElement) { return this.classList.contains('story') && performance.now() < 1500 ? innerHeight : d.get!.call(this); } }); });
   for (const u of ['/', '/?3d=on', '/services?3d=on']) { await p.goto(baseURL + u); await p.waitForTimeout(3500); await expect(p.locator('h1')).toBeVisible(); await expect(p.locator('.scene-on canvas').first()).toBeVisible(); const look = () => p.locator('.scene-on canvas').first().evaluate(c => (c as HTMLCanvasElement).toDataURL().length + (c as HTMLCanvasElement).toDataURL().slice(3000, 3400)), one = await look(); await p.waitForTimeout(600); expect(await look()).not.toBe(one); }
   expect(bad).toEqual([]); await b.close();
 });

@@ -16,8 +16,8 @@ const LATER = [['First, we *break* the problem down', 'We talk to the people who
 export function Story() {
   const root = useRef<HTMLElement>(null), progress = useRef(0), [beat, setBeat] = useState(0);
   useEffect(() => {
-    const f = () => { const el = root.current!, p = Math.min(Math.max(scrollY / (el.offsetHeight - innerHeight), 0), 1); progress.current = p; setBeat(p < .2 ? 0 : p < .62 ? 1 : 2); };
-    f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); return () => { removeEventListener('scroll', f); removeEventListener('resize', f); };
+    const f = () => { const el = root.current!, p = Math.min(Math.max(scrollY / Math.max(1, el.offsetHeight - innerHeight), 0), 1); progress.current = p; setBeat(p < .2 ? 0 : p < .62 ? 1 : 2); };
+    f(); const ro = new ResizeObserver(f); ro.observe(root.current!); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); return () => { ro.disconnect(); removeEventListener('scroll', f); removeEventListener('resize', f); };
   }, []);
   return (
     <section ref={root} className="story relative" aria-label="Introduction">
