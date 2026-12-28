@@ -10,10 +10,9 @@ vec4 m=modelViewMatrix*vec4(p,1.);d=cos(t);gl_Position=projectionMatrix*m;}`;
 const FRAG = `uniform sampler2D T;uniform float F,O;varying vec2 v;varying float d;
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){vec2 p=(v-.5)*vec2(1.6,1.);float e=box(p,vec2(.8,.5),.035);float a=1.-smoothstep(-.003,.001,e);
-vec3 c=gl_FrontFacing==(F<.5)?texture2D(T,v).rgb:vec3(.09,.095,.12);
-c*=mix(.16,1.,smoothstep(-.35,.92,d));
+vec3 c=gl_FrontFacing==(F<.5)?texture2D(T,v).rgb:texture2D(T,vec2(1.-v.x,v.y)).rgb;
+c*=d<0.?mix(.2,.5,-d):mix(.2,1.,smoothstep(0.,.92,d));
 c+=(1.-smoothstep(.0,.006,abs(e+.004)))*.16*smoothstep(-.2,.8,d);
-if(gl_FrontFacing!=(F<.5))a*=.55;
 if(F>.5)a*=.30*pow(max(1.-v.y*1.9,0.),1.6);
 gl_FragColor=vec4(c,a*O);}`;
 
@@ -38,8 +37,8 @@ export function createRing(canvas: HTMLCanvasElement, items: RingItem[], onFront
     else if (!held) { speed *= Math.exp(-dt * 2.2); turn += (speed - (calm ? 0 : .13)) * dt; }
     now += (p - now) * (1 - Math.exp(-dt * 8)); mx += (tx - mx) * .05; my += (ty - my) * .05;
     /* The front screen fills a fixed share of the canvas, by width on phones and by height on wide screens */
-    const tan = Math.tan(cam.fov * Math.PI / 360), far = Math.max(1 / (.56 * 2 * tan), W * .96 / ((cam.aspect < 1 ? .84 : .44) * 2 * tan * cam.aspect));
-    cam.position.set(mx * .5, .42 + my * .25 + now * 1.5, R + far * (1 + now * .35)); cam.lookAt(0, -.12 - now * .25, R * .5);
+    const tan = Math.tan(cam.fov * Math.PI / 360), far = Math.max(1 / (.42 * 2 * tan), W * .96 / ((cam.aspect < 1 ? .66 : .36) * 2 * tan * cam.aspect));
+    cam.position.set(mx * .5, .42 + far * .5 + my * .4 + now * 1.5, R + far * (1 + now * .35)); cam.lookAt(0, (cam.aspect < 1 ? -.45 : -.85) - now * .25, 0);
     items.forEach((_, i) => { const a = turn + i * step, z = Math.cos(a); for (const k of [0, 1]) { const u = mats[i][k].uniforms; u.A.value = a; if (u.T.value) u.O.value += (1 - u.O.value) * Math.min(dt * 3, 1); meshes[i * 2 + k].renderOrder = Math.round(z * 50) - k; } });
     const f = ((Math.round(-turn / step) % n) + n) % n; if (f !== front) onFront(front = f);
     gl.render(scene, cam); if (!shown && mats[f][0].uniforms.O.value > .5) { shown = 1; onReady(); }

@@ -50,6 +50,9 @@ test('project search, name in blocks, visits, export and app file', async ({ pag
 test('the laptop goes through the four logins, with and without 3D', async ({ page: p, browser }) => {
   await p.goto('/'); const s = p.locator('.portal'); await s.scrollIntoViewIfNeeded(); for (const [n, t] of [['Admin', 'Collects fees'], ['Parent', 'Sees attendance'], ['Student', 'Takes tests']]) { await s.getByRole('button', { name: n }).click(); await expect(s.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true'); await expect(s.getByText(t)).toBeVisible(); }
   const c = await browser.newPage({ reducedMotion: 'reduce' }); await c.goto('/'); const f = c.locator('.portal'); await expect(f.locator('canvas')).toHaveCount(0); await f.getByRole('button', { name: 'Teacher' }).click(); await expect(f.getByAltText('Teacher screen')).toBeVisible(); await c.close();
+  /* Without WebGL the laptop still opens, and the projects still turn in a circle */
+  const w = await browser.newPage({ reducedMotion: 'no-preference' }), l = w.locator('.portal'); await w.goto('/?3d=flat'); await expect(async () => { await w.locator('.stage').scrollIntoViewIfNeeded(); await expect(w.locator('.pring canvas')).toHaveCount(24, { timeout: 900 }); }).toPass({ timeout: 15_000 }); const rig = w.locator('.pring-rig'), was = await rig.getAttribute('style'); await expect.poll(() => rig.getAttribute('style')).not.toBe(was);
+  await expect(async () => { await l.scrollIntoViewIfNeeded(); await expect(l.locator('.plap')).toHaveCount(1, { timeout: 900 }); }).toPass({ timeout: 15_000 }); await l.getByRole('button', { name: 'Admin' }).click(); await expect(l.locator('.plap-shot.on')).toHaveAttribute('style', /admin/); await expect(l.locator('.plap')).toHaveAttribute('style', /--on: 1/); await w.close();
 });
 
 test('Saved projects can be compared and sent, and filters work', async ({ page: p }) => {
