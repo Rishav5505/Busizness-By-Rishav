@@ -20,8 +20,8 @@ export default function Flat({ shape: wanted, count, snap, progress, offset = [0
     let blue: RGB, violet: RGB; const paint = () => { const l = currentLight(); blue = rgb(l[3]); violet = rgb(l[4]); wake.current(); };
     const size = () => { w = el.clientWidth; h = el.clientHeight; el.width = Math.round(w * res); el.height = Math.round(h * res); wake.current(); };
     const order = Array.from({ length: n }, (_, i) => i), P = new Float32Array(n * 3), deep = new Float32Array(n), S = new Float32Array(n * 4);
-    const draw = (stamp: number) => {
-      raf = 0; const c = now.current; if (!w || !h) return; const start = performance.now(), dt = Math.min((stamp - last) / 1000, .05); last = stamp; if (!c.calm) time += dt;
+    const draw = () => {
+      raf = 0; const c = now.current; if (!w || !h) return; /* One clock only: in some browsers the time given to a frame differs from this one */ const start = performance.now(), dt = Math.max(0, Math.min((start - last) / 1000, .05)); last = start; if (!c.calm) time += dt;
       if (c.wanted !== name) { name = c.wanted; from = at.slice(); to = shape(name, n); t = c.calm ? 1 : 0; } t = Math.min(1, t + dt / 1.9);
       const kind = (name.startsWith('word:') ? 'hello' : name) as ShapeName, ease = c.calm ? 1 : 1 - Math.exp(-dt * 4); px += (tx - px) * ease; py += (ty - py) * ease; hover += (over - hover) * ease; p += ((c.progress?.current ?? 0) - p) * (c.calm ? 1 : 1 - Math.exp(-dt * 7)); full += (c.fill - full) * (c.calm ? 1 : 1 - Math.exp(-dt * 3.2));
       const wide = w / h, fit = Math.max(kind === 'hello' ? .82 : 1, (kind === 'hello' ? 1.2 : 1.02) / wide) * (kind === 'core' && c.ox > 0 && wide > 1 ? 1.13 : 1), front = FRONT[kind], turn = front !== undefined ? front + px * .4 + Math.sin(time * .7) * .2 : kind === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + px * .5 : .62 + time * .22 + px * .55, tilt = LEAN[kind] !== undefined ? LEAN[kind]! - py * .12 : front !== undefined ? -.05 - py * .1 : kind === 'rocket' ? .06 : .34 - py * .16, glide = c.calm || Number.isNaN(ry) ? 1 : 1 - Math.exp(-dt * 3);

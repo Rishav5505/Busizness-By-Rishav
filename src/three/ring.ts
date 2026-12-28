@@ -32,8 +32,8 @@ export function createRing(canvas: HTMLCanvasElement, items: RingItem[], onFront
 
   let turn = calm ? 0 : .9, speed = 0, target: number | null = calm ? null : 0, front = -1, raf = 0, last = 0, seen = true, dead = false, held = false, p = 0, now = 0, tx = 0, ty = 0, mx = 0, my = 0, shown = 0;
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, w < 700 ? 2 : 1.75)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
-  const frame = (t: number) => {
-    raf = 0; if (dead || !seen) return; const dt = Math.min((t - last) / 1000, .05); last = t;
+  const frame = () => {
+    raf = 0; if (dead || !seen) return; const t = performance.now(), dt = Math.max(0, Math.min((t - last) / 1000, .05)); last = t;
     if (target !== null) { const d = target - turn; turn += d * (1 - Math.exp(-dt * 2.6)); if (Math.abs(d) < .004) target = null; }
     else if (!held) { speed *= Math.exp(-dt * 2.2); turn += (speed - (calm ? 0 : .13)) * dt; }
     now += (p - now) * (1 - Math.exp(-dt * 8)); mx += (tx - mx) * .05; my += (ty - my) * .05;

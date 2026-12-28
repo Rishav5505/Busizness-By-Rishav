@@ -31,8 +31,8 @@ export function createStage(canvas: HTMLCanvasElement, opt: { drag?: boolean; sp
   const now = { x: 0, y: 0, zoom: 1, turn: 0, tilt: .16 }, goal = { ...now }; let own = 0, speed = 0, raf = 0, last = 0, seen = true, dead = false, live: GLTF | null = null, ask = 0, held = false;
 
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
-  const frame = (t: number) => {
-    raf = 0; if (dead || !seen) return; const dt = Math.min((t - last) / 1000, .05); last = t;
+  const frame = () => {
+    raf = 0; if (dead || !seen) return; const t = performance.now(), dt = Math.max(0, Math.min((t - last) / 1000, .05)); last = t;
     const k = calm ? 1 : 1 - Math.exp(-dt * 6); let moving = 0;
     for (const key of Object.keys(now) as (keyof typeof now)[]) { const d = goal[key] - now[key]; now[key] += d * k; moving += Math.abs(d); }
     if (!held) { speed *= Math.exp(-dt * 2.4); own += (speed + (calm ? 0 : opt.spin ?? 0)) * dt; }

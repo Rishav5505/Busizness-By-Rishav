@@ -51,8 +51,8 @@ export function createLaptop(canvas: HTMLCanvasElement, items: LaptopItem[], low
   }; im.src = it.image; });
 
   const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); wake(); };
-  const frame = (t: number) => {
-    raf = 0; if (dead || !seen) return; const dt = Math.min((t - last) / 1000, .05); last = t; clock += dt;
+  const frame = () => {
+    raf = 0; if (dead || !seen) return; const t = performance.now(), dt = Math.max(0, Math.min((t - last) / 1000, .05)); last = t; clock += dt;
     now += (p - now) * (1 - Math.exp(-dt * 7)); mx += (tx - mx) * (1 - Math.exp(-dt * 4)); my += (ty - my) * (1 - Math.exp(-dt * 4)); if (m < 1) m = Math.min(1, m + dt / .95);
     const open = step(.02, .24, now), on = step(.16, .26, now), tall = cam.aspect < 1, side = [-.2, .17, -.13, .2][role] * (tall ? .8 : 1);
     lid.rotation.x = mixf(Math.PI / 2 - .012, -.2, open); back.visible = true; glass.uniforms.L.value = on; if (glass.uniforms.A.value !== tex[from]) glass.uniforms.A.value = tex[from]; if (glass.uniforms.B.value !== tex[role]) glass.uniforms.B.value = tex[role]; glass.uniforms.M.value = m;
