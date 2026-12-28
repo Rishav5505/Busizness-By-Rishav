@@ -92,7 +92,7 @@
   /* On a phone the ball, the talk and the buttons fit on one screen during a call */
   @media (max-width: 899px) { .call-on .call-orb { overflow: hidden; height: clamp(150px, 23svh, 210px); } .call-on .call-log { height: max(170px, calc(100svh - clamp(150px, 23svh, 210px) - 446px)); padding-block: 16px; } }
   .call-dots { display: flex; gap: 6px; padding: 16px 18px; border-radius: 16px; background: #ffffff17; } .call-dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--color-sky); animation: dot 1s infinite alternate; } .call-dots i:nth-child(2) { animation-delay: .2s; } .call-dots i:nth-child(3) { animation-delay: .4s; } @keyframes dot { to { transform: translateY(-6px); opacity: .4; } }
-  @media (prefers-reduced-motion: reduce) { .orb > i, .call-dots i { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html:not(.moves) :is(.orb > i, .call-dots i) { animation: none !important; } }
   .wall { position: relative; overflow: clip; height: 118svh; min-height: 760px; } .wall-head { position: relative; z-index: 2; padding-top: clamp(110px, 24svh, 260px); pointer-events: none; } .wall-head > * { pointer-events: auto; }
   .wall::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(#07080b, transparent 18%, transparent 80%, #07080b), linear-gradient(90deg, #07080b 12%, #07080be0 30%, transparent 62%); }
   .wall-view { position: absolute; inset: 0; perspective: 1500px; } .wall-tilt { position: absolute; left: 26%; top: -34%; width: 104%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; transform: rotateX(46deg) rotateY(-4deg) rotateZ(26deg); transform-style: preserve-3d; } .wall-col { display: grid; gap: 26px; align-content: start; transform-style: preserve-3d; will-change: transform; }
@@ -126,7 +126,7 @@
 
   .curtain { position: fixed; inset: 0; z-index: 70; pointer-events: none; display: grid; grid-template-columns: repeat(6, 1fr); } .curtain i { background: var(--color-steel); transform: scaleY(0); }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .drum { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .drum li { position: static; width: auto; padding: 18px 22px; transform: none; } .js .rise > span > span { opacity: 1 !important; } .rise > span::after, .rise-now > span::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.moves) { *, *::before, *::after { animation: none !important; transition: none !important; } .drum { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .drum li { position: static; width: auto; padding: 18px 22px; transform: none; } &.js .rise > span > span { opacity: 1 !important; } .rise > span::after, .rise-now > span::after { display: none; } } }
 @keyframes wipe { 0% { clip-path: inset(0 100% 0 0); } 50% { clip-path: inset(0); } 100% { clip-path: inset(0 0 0 100%); } }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }
 @keyframes drum { from { transform: translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(0deg); } to { transform: translateZ(calc(var(--r) * -1)) rotateX(-4deg) rotateY(-360deg); } }
@@ -140,3 +140,12 @@
 @media print { @page { margin: 14mm; } html, body, .grain { background: #fff !important; } .grain::after, .grain > header, .grain > footer, .cubes, .steps, .scene, .grain > button { display: none !important; } main { padding: 0 !important; } .paper, .sheet { background: #fff; padding: 0 !important; border-radius: 0 !important; } main > div, main > section { padding-top: 0 !important; background: none !important; } .report { --color-ink: #0a0c14; --color-soft: #474e60; --color-line: #0a0c1426; color: #0a0c14; margin: 0; } body:has(.report) main > section:not(:has(.report)) { display: none; } .report .h-lg, .report .h-lg * { color: #0a0c14 !important; } }
 /* Shorter scroll scenes on phones, so the page does not feel endless */
 @media (max-width: 899px) { .js .story { height: 240svh; } .js .belief { height: 300svh; } .portal-live { height: calc(110svh + var(--n, 4) * 48svh); } }
+/* Where 3D cannot run, the picture at least floats */
+@keyframes drift { 50% { translate: 0 -2.2%; rotate: 1.2deg; scale: 1.025; } }
+@media (prefers-reduced-motion: no-preference) { .scene:not(.scene-on) > img { animation: drift 6s ease-in-out infinite; } .orb > img:not(.opacity-0) { animation: drift 5s ease-in-out infinite; } }
+/* On a wide screen the words stand on the left and the blocks on the right, so neither covers the other */
+@media (min-width: 1024px) { .hero-title { font-size: calc(min(8vw, 17.5svh, 9rem) * var(--hz)); max-width: 6.6em; } .js .story .beat-on:first-child { bottom: 50%; transform: translateY(calc(50% + 34px)); } }
+/* The free Netlify plan shows its badge in the same corner */
+body:has(#nl-badge-frame) button[aria-label='Ask a question'] { bottom: 76px; }
+/* The ring of projects without WebGL */
+.stage.plain > img, .stage.plain > canvas { display: none; } .plain-ring { --w: min(46vw, 560px); --far: calc(var(--w) * 1.95); position: absolute; inset: 0 0 60px; display: grid; place-items: center; overflow: hidden; perspective: 1500px; perspective-origin: 50% 20%; } .plain-ring > div { position: relative; width: var(--w); aspect-ratio: 16 / 10; transform-style: preserve-3d; transition: transform 1.3s var(--ease-glide); } .plain-ring img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; backface-visibility: hidden; box-shadow: 0 20px 60px #0008; }

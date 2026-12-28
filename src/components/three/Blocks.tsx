@@ -5,13 +5,10 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, PointLight, Quaternion, ShaderMaterial, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { currentLight, onLight } from '@/content/look';
+import { FRONT, LEAN } from './facing';
 import { shape, STRIDE, type AnyShape, type ShapeName } from './shapes';
 
-export type BlocksProps = { shape: AnyShape; /** more blocks, for words */ count?: number; /** filled with a function that returns the scene as a picture */ snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; /** the lightest version, for slow phones */ lite?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void };
-/** Shapes with a front face the visitor. The rest turn slowly. */
-const FRONT: Partial<Record<ShapeName, number>> = { screen: -.42, phone: -.42, lens: -.3, hello: -.16, check: -.35, cap: -.4, car: -.55, bag: -.45, house: -.5, ask: -.35, book: -.3, letter: -.35 };
-/** How far a scene leans towards the visitor */
-const LEAN: Partial<Record<ShapeName, number>> = { cap: .3, car: .2, house: .16, wave: .52, gem: .1 };
+export type BlocksProps = { shape: AnyShape; /** more blocks, for words */ count?: number; /** filled with a function that returns the scene as a picture */ snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; low?: boolean; /** the lightest version, for slow phones */ lite?: boolean; calm?: boolean; dust?: boolean; /** how much of the shape is built, 0 to 1 */ fill?: number; onReady?: () => void; onSlow?: () => void; /** the phone took the graphics memory back */ onLost?: () => void };
 
 function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lite, calm, fill = 1, light, onReady, onSlow }: BlocksProps & { light: readonly string[] }) {
   const name: ShapeName = wanted.startsWith('word:') ? 'hello' : wanted as ShapeName, n = count ? (low ? Math.round(count * .55) : count) : lite ? 343 : low ? 512 : 729, group = useRef<Group>(null), lamp = useRef<PointLight>(null), { camera, size, gl, scene, invalidate } = useThree();
@@ -31,10 +28,12 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lit
   useEffect(() => { const t = mesh.geometry.getAttribute('aTint'), a = new Color(light[3]), b = new Color(light[4]), c = new Color(); for (let i = 0; i < n; i++) { c.copy(a).lerp(b, (i * 0.618) % 1); t.setXYZ(i, c.r, c.g, c.b); } t.needsUpdate = true; }, [mesh, light, n]);
 
   /* Where the blocks are, where they came from and where they are going */
-  const run = useRef({ to: shape(wanted, n), from: shape(wanted, n).slice(), now: shape(wanted, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, hover: 0, over: 0, life: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
+  const run = useRef({ to: shape(wanted, n), from: shape(wanted, n).slice(), now: shape(wanted, n).slice(), t: 1, px: 0, py: 0, tx: 0, ty: 0, soft: 1, hover: 0, over: 0, life: 0, hit: 9, fill, p: 0, frames: 0, late: 0, m: new Matrix4(), v: new Vector3(), s: new Vector3(), q: new Quaternion(), inv: new Quaternion(), w: new Vector3() });
   useEffect(() => { const r = run.current, next = shape(wanted, n); if (next === r.to) return; r.from = r.now.slice(); r.to = next; r.t = calm ? 1 : 0; invalidate(); }, [wanted, n, calm, invalidate]);
   useEffect(() => {
     if (calm) return;
+    /* Now and then a soft wave runs through the blocks, so the scene is alive without a mouse too */
+    const pulse = setInterval(() => { const r = run.current; if (r.hit < 9 || r.over) return; r.soft = .26; r.hit = 0; }, 6500);
     const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = gl.domElement.getBoundingClientRect(); run.current.over = 1; run.current.tx = (e.clientX - b.left) / b.width * 2 - 1; run.current.ty = 1 - (e.clientY - b.top) / b.height * 2; };
     /* On a phone the blocks make way for a finger, and the scene turns a little as the page moves */
     const touch = (e: TouchEvent) => { const b = gl.domElement.getBoundingClientRect(), p = e.touches[0], r = run.current; if (!p || p.clientY < b.top || p.clientY > b.bottom) { r.over = 0; return; } r.over = 1; r.tx = (p.clientX - b.left) / b.width * 2 - 1; r.ty = 1 - (p.clientY - b.top) / b.height * 2; };
@@ -42,22 +41,22 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lit
     const roll = () => { const r = run.current; if (r.over) return; const b = gl.domElement.getBoundingClientRect(), k = (b.top + b.height / 2) / innerHeight - .5; r.tx = Math.max(-1.2, Math.min(1.2, k * 1.7)); r.ty = Math.max(-1, Math.min(1, k)); };
     if (coarse) { addEventListener('touchstart', touch, { passive: true }); addEventListener('touchmove', touch, { passive: true }); addEventListener('touchend', lift); addEventListener('touchcancel', lift); addEventListener('scroll', roll, { passive: true }); roll(); }
     /* A click or tap on the scene sends a shock wave through the blocks */
-    const tap = (e: PointerEvent) => { const b = gl.domElement.getBoundingClientRect(); if ((e.target as Element).closest('a, button, input, textarea, select') || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return; const r = run.current; r.tx = r.px = (e.clientX - b.left) / b.width * 2 - 1; r.ty = r.py = 1 - (e.clientY - b.top) / b.height * 2; r.hit = 0; };
-    addEventListener('pointermove', move, { passive: true }); addEventListener('click', tap as EventListener); return () => { removeEventListener('pointermove', move); removeEventListener('click', tap as EventListener); removeEventListener('touchstart', touch); removeEventListener('touchmove', touch); removeEventListener('touchend', lift); removeEventListener('touchcancel', lift); removeEventListener('scroll', roll); };
+    const tap = (e: PointerEvent) => { const b = gl.domElement.getBoundingClientRect(); if ((e.target as Element).closest('a, button, input, textarea, select') || e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return; const r = run.current; r.tx = r.px = (e.clientX - b.left) / b.width * 2 - 1; r.ty = r.py = 1 - (e.clientY - b.top) / b.height * 2; r.soft = 1; r.hit = 0; };
+    addEventListener('pointermove', move, { passive: true }); addEventListener('click', tap as EventListener); return () => { clearInterval(pulse); removeEventListener('pointermove', move); removeEventListener('click', tap as EventListener); removeEventListener('touchstart', touch); removeEventListener('touchmove', touch); removeEventListener('touchend', lift); removeEventListener('touchcancel', lift); removeEventListener('scroll', roll); };
   }, [gl, calm]);
 
   useFrame((state, raw) => {
     const r = run.current, dt = Math.min(raw, .05), time = calm ? 0 : state.clock.elapsedTime, g = group.current!; r.t = Math.min(r.t + dt / 1.9, 1); r.fill += (fill - r.fill) * (calm ? 1 : 1 - Math.exp(-dt * 3.2));
     const ease = 1 - Math.exp(-dt * 4); r.px += (Math.max(-1.4, Math.min(1.4, r.tx)) - r.px) * ease; r.py += (Math.max(-1.4, Math.min(1.4, r.ty)) - r.py) * ease; r.p += ((progress?.current ?? 0) - r.p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
     r.hover += (r.over - r.hover) * ease; r.life += raw;
-    const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide), p = r.p;
+    const front = FRONT[name], wide = size.width / size.height, fit = Math.max(name === 'hello' ? .82 : 1, (name === 'hello' ? 1.2 : 1.02) / wide) * (name === 'core' && offset[0] > 0 && wide > 1 ? 1.13 : 1), p = r.p;
 
     /* The camera follows the scroll: it starts close and low, pulls back as things come apart, then faces the screen */
     camera.position.set(Math.sin(p * 2.4) * 1.5 * (1 - p), .5 + Math.sin(p * Math.PI) * 1.1 - r.py * .15, (7.3 + Math.sin(p * Math.PI) * 1.2) * fit); camera.lookAt(0, 0, 0);
-    const turn = front !== undefined ? front + r.px * .22 + Math.sin(time * .4) * .06 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .1 + r.px * .3, tilt = LEAN[name] !== undefined ? LEAN[name] - r.py * .12 : front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
+    const turn = front !== undefined ? front + r.px * .4 + Math.sin(time * .7) * .2 : name === 'globe' ? -1.35 + Math.sin(time * .16) * .55 + r.px * .5 : .62 + time * .22 + r.px * .55, tilt = LEAN[name] !== undefined ? LEAN[name] - r.py * .12 : front !== undefined ? -.05 - r.py * .1 : name === 'rocket' ? .06 : .34 - r.py * .16;
     g.rotation.y += (turn - g.rotation.y) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); g.rotation.x += (tilt - g.rotation.x) * (calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3)); const glide = calm || !r.frames ? 1 : 1 - Math.exp(-dt * 3), ox = offset[0] * (wide > 1 ? 1 : 0), oy = (wide > 1 ? offset[1] : Math.min(offset[1], .28)) + (name === 'rocket' && !calm ? Math.sin(time * 1.3) * .1 : 0);
     g.position.set(g.position.x + (ox - g.position.x) * glide, g.position.y + (oy - g.position.y) * glide, 0);
-    r.hit = Math.min(r.hit + dt, 9); const wave = r.hit < 2.4 ? Math.exp(-r.hit * 2.1) * Math.sin(Math.min(r.hit * 7, Math.PI / 2)) : 0;
+    r.hit = Math.min(r.hit + dt, 9); const wave = r.hit < 2.4 ? Math.exp(-r.hit * 2.1) * Math.sin(Math.min(r.hit * 7, Math.PI / 2)) * r.soft : 0;
 
     /* Blocks near the pointer move out of its way */
     r.w.set(r.px * 2.5 * wide - g.position.x, r.py * 2.5 - g.position.y, .9).applyQuaternion(r.inv.copy(g.quaternion).invert());
@@ -80,7 +79,7 @@ function Field({ shape: wanted, count, snap, progress, offset = [0, 0], low, lit
     if (++r.frames === 3) onReady?.();
     if (calm && r.frames % 4) state.invalidate(); // a still scene draws only a few frames
     /* Slow for about a second: tell the page, so it can use a lighter version. The first moments do not count, because the page is still loading then. */
-    if (r.life > 2.5 && !calm) { r.late = raw > (lite ? .11 : .05) && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 20) onSlow?.(); }
+    if (r.life > 2.5 && !calm) { r.late = raw > (lite ? .2 : .05) && raw < 1 ? r.late + 1 : Math.max(0, r.late - 1); if (r.late === 20) onSlow?.(); }
   });
   return <group ref={group}><primitive object={mesh} /><pointLight ref={lamp} color={light[3]} intensity={26} distance={5} decay={2} /></group>;
 }
@@ -100,10 +99,11 @@ function Dust({ count, calm }: { count: number; calm?: boolean }) {
   return <points geometry={geo} material={mat} frustumCulled={false} />;
 }
 
-export default function Blocks({ live, ...p }: BlocksProps & { live: boolean }) {
+export default function Blocks({ live, onLost, ...p }: BlocksProps & { live: boolean }) {
+  const here = useRef(true); useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const [light, set] = useState<readonly string[]>(currentLight); useEffect(() => onLight(() => set(currentLight())), []);
   return (
-    <Canvas frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.lite ? 1.25 : p.low ? 2 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.lite, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
+    <Canvas onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', () => setTimeout(() => { if (here.current && gl.getContext().isContextLost()) onLost?.(); }, 900))} frameloop={p.calm ? 'demand' : live ? 'always' : 'never'} dpr={[1, p.lite ? 1.25 : p.low ? 2 : 1.75]} camera={{ fov: 34, position: [0, .5, 7] }} gl={{ antialias: !p.lite, alpha: true, powerPreference: 'high-performance' }} style={{ pointerEvents: 'none' }} aria-hidden="true">
       <Field {...p} light={light} />
       {p.dust && <Dust count={p.low ? 220 : 620} calm={p.calm} />}
       <directionalLight position={[3, 5, 4]} intensity={1.1} color="#dfe6ff" />

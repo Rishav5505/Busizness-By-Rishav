@@ -31,10 +31,10 @@ export function createOrb(canvas: HTMLCanvasElement, low: boolean, onReady: () =
   const frame = (time: number) => {
     raf = 0; if (dead || !seen) return; const gap = (time - last) / 1000, dt = Math.min(gap, .05), ease = (k: number) => 1 - Math.exp(-dt * k); last = time; t += dt; if (built < 1) built = Math.min(1, built + Math.min(gap, .3) / 1.5);
     talk += ((mood === 'speaking' ? .55 + .45 * Math.abs(Math.sin(t * 7.1) * Math.sin(t * 3.3 + 1)) : 0) - talk) * ease(9); hear += ((mood === 'listening' ? 1 : 0) - hear) * ease(5); think += ((mood === 'thinking' ? 1 : 0) - think) * ease(4);
-    mx += (tx - mx) * ease(3.5); my += (ty - my) * ease(3.5); spin += dt * (calm ? 0 : .16 + think * .9 + talk * .22); ball.rotation.set(my * .32 + (calm ? .2 : Math.sin(t * .4) * .1), spin + mx * .45, 0);
+    mx += (tx - mx) * ease(3.5); my += (ty - my) * ease(3.5); spin += dt * (calm ? 0 : .34 + think * .9 + talk * .22); ball.rotation.set(my * .32 + (calm ? .2 : Math.sin(t * .4) * .1), spin + mx * .45, 0);
     tone.copy(blue).lerp(green, hear * .85); const k = think * think * (3 - 2 * think), beat = calm ? 0 : Math.sin(t * 1.5) * .025;
     for (let i = 0; i < n; i++) {
-      const d = dir[i], wave = Math.sin(d.y * 7 - t * 8.5 + d.x * 2.2) * .5 + Math.sin(d.x * 5 + d.z * 6 + t * 5.2) * .5, calmWave = Math.sin(d.y * 3.2 + t * 1.3 + d.x * 2) * .5 + Math.sin(d.z * 4 - t) * .5, pull = Math.sin(Math.acos(Math.min(1, Math.max(-1, d.z))) * 7 + t * 5), lift = (calm ? 0 : calmWave * .045) + wave * .30 * talk + pull * .075 * hear;
+      const d = dir[i], wave = Math.sin(d.y * 7 - t * 8.5 + d.x * 2.2) * .5 + Math.sin(d.x * 5 + d.z * 6 + t * 5.2) * .5, calmWave = Math.sin(d.y * 3.2 + t * 1.3 + d.x * 2) * .5 + Math.sin(d.z * 4 - t) * .5, pull = Math.sin(Math.acos(Math.min(1, Math.max(-1, d.z))) * 7 + t * 5), lift = (calm ? 0 : calmWave * .085) + wave * .30 * talk + pull * .075 * hear;
       pos.copy(d).multiplyScalar(1.5 + beat + lift); q.copy(turn[i]);
       if (k > .002) { const [w, a, y] = ring[i], g = a + t * (w % 2 ? -1.5 : 1.2), R = 1.25 + w * .4; at.set(Math.cos(g) * R, y, Math.sin(g) * R).applyQuaternion(tilts[w]); pos.lerp(at, k); q2.setFromAxisAngle(up, -g).premultiply(tilts[w]); q.slerp(q2, k); }
       const late = Math.min(1, Math.max(0, built * 1.7 - (i % 89) / 89 * .7)), e = 1 - (1 - late) ** 3; if (e < 1) pos.lerpVectors(from[i], pos, e);

@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import { Component, useEffect, useRef, useState, type RefObject } from 'react';
 import type { AnyShape, ShapeName } from './shapes';
 
-const Blocks = dynamic(() => import('./Blocks'), { ssr: false });
+const Blocks = dynamic(() => import('./Blocks'), { ssr: false }), Flat = dynamic(() => import('./Flat'), { ssr: false });
 type Tier = 'off' | 'lite' | 'low' | 'high';
 
 /** If 3D fails to start for any reason, the still picture stays and the page carries on */
@@ -15,10 +15,10 @@ class Safe extends Component<{ children: React.ReactNode; onFail: () => void }> 
 }
 
 let known: Tier | null = null; // shared by every scene, so one slow scene teaches the rest
-/** Decides once what this device can handle. Add ?3d=on to the address to force the full version. */
+/** Decides once what this device can handle. Add ?3d=on to the address to force the full version, or ?3d=flat for the one without WebGL. */
 const forced = () => new URLSearchParams(location.search).get('3d') === 'on';
 export function tier(): Tier {
-  if (forced()) return 'high'; if (known) return known;
+  if (new URLSearchParams(location.search).get('3d') === 'flat') return 'off'; if (forced()) return 'high'; if (known) return known;
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   const memory = nav.deviceMemory ?? 8, cores = nav.hardwareConcurrency ?? 8; if (memory <= 1) return 'off';
   try { const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return known = 'off'; gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch { return known = 'off'; }
@@ -28,8 +28,8 @@ export function tier(): Tier {
 }
 
 /** A still picture first. The 3D scene loads when it is near, fades in, and pauses when it is out of sight. */
-export function Scene({ shape, count, snap, fallback, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: AnyShape; count?: number; snap?: RefObject<(() => string) | null>; /** shown instead of the picture on devices without 3D */ fallback?: React.ReactNode; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
-  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier>('off'), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false), flat = near && t === 'off' && fallback;
+export function Scene({ shape, count, snap, progress, offset, dust, fill, className = '', poster }: { fill?: number; shape: AnyShape; count?: number; snap?: RefObject<(() => string) | null>; progress?: RefObject<number>; offset?: [number, number]; dust?: boolean; className?: string; poster?: ShapeName }) {
+  const box = useRef<HTMLDivElement>(null), [t, setT] = useState<Tier | null>(null), [live, setLive] = useState(false), [near, setNear] = useState(false), [ready, setReady] = useState(false), [calm, setCalm] = useState(false), [again, setAgain] = useState(0);
   useEffect(() => {
     const el = box.current!; let seen = false;
     const sync = () => setLive(seen && !document.hidden);
@@ -41,8 +41,10 @@ export function Scene({ shape, count, snap, fallback, progress, offset, dust, fi
   }, []);
   return (
     <div ref={box} className={`scene ${ready ? 'scene-on' : ''} ${className}`} aria-hidden="true">
-      {flat ? flat : <img src={`/3d/${poster ?? (shape.startsWith('word:') ? 'hello' : shape)}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />}
-      {near && t !== 'off' && <Safe key={t} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} count={count} snap={snap} progress={progress} offset={offset} dust={dust} fill={fill} low={t !== 'high'} lite={t === 'lite'} calm={calm} live={live} onReady={() => setReady(true)} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : t === 'low' ? 'lite' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
+      <img src={`/3d/${poster ?? (shape.startsWith('word:') ? 'hello' : shape)}.webp`} alt="" width={1200} height={900} loading={dust ? 'eager' : 'lazy'} fetchPriority={dust ? 'high' : 'auto'} />
+      {/* Without WebGL the same blocks are drawn on a plain canvas */}
+      {near && t === 'off' && <Flat shape={shape} count={count} snap={snap} progress={progress} offset={offset} fill={fill} calm={calm} live={live} onReady={() => setReady(true)} />}
+      {near && t && t !== 'off' && <Safe key={`${t}${again}`} onFail={() => { known = 'off'; setT('off'); setReady(false); }}><Blocks shape={shape} count={count} snap={snap} progress={progress} offset={offset} dust={dust} fill={fill} low={t !== 'high'} lite={t === 'lite'} calm={calm} live={live} onReady={() => setReady(true)} onLost={() => { setReady(false); if (again < 4) setAgain(again + 1); }} onSlow={() => { if (forced()) return; known = t === 'high' ? 'low' : t === 'low' ? 'lite' : 'off'; setT(known); if (known === 'off') setReady(false); }} /></Safe>}
     </div>
   );
 }

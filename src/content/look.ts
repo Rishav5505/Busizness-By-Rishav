@@ -8,5 +8,5 @@ const EVENT = 'site-light';
 export const currentLight = () => LIGHTS.find(l => l[0] === document.documentElement.dataset.light) ?? LIGHTS[0];
 export function setLight(id: Light) { document.documentElement.dataset.light = id; try { localStorage.setItem('light', id); } catch { /* private window */ } dispatchEvent(new Event(EVENT)); }
 export function onLight(f: () => void) { addEventListener(EVENT, f); return () => removeEventListener(EVENT, f); }
-/** Runs before the first paint, so a returning visitor never sees the colour jump */
-export const START = "document.documentElement.classList.add('js');try{var l=localStorage.getItem('light');if(/^(blue|green|pink|orange)$/.test(l))document.documentElement.dataset.light=l}catch(e){}";
+/** Runs before the first paint, so a returning visitor never sees the colour jump. A visitor whose phone asks for less movement can still switch it on for this website, and then every part of the page is told so here. */
+export const START = "document.documentElement.classList.add('js');try{var l=localStorage.getItem('light');if(/^(blue|green|pink|orange)$/.test(l))document.documentElement.dataset.light=l;if(localStorage.getItem('motion')==='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('moves');var m=window.matchMedia.bind(window);window.matchMedia=function(q){return m(/prefers-reduced-motion/.test(q)?'not all':q)}}}catch(e){}";

@@ -20,7 +20,7 @@ export function WriteBlocks({ full }: { full?: boolean }) {
   };
   return (
     <div className="relative">
-      <Scene shape={shape} count={1400} snap={snap} poster="hello" fallback={<p className="big caps absolute inset-0 grid place-items-center text-[clamp(3rem,14vw,11rem)]">{word || 'Hello'}</p>} className={full ? 'h-[60vw] max-h-[50svh] min-h-[240px]' : 'h-[46vw] max-h-[620px] min-h-[220px]'} />
+      <Scene shape={shape} count={1400} snap={snap} poster="hello" className={full ? 'h-[60vw] max-h-[50svh] min-h-[240px]' : 'h-[46vw] max-h-[620px] min-h-[220px]'} />
       <div className="wrap relative grid justify-items-center gap-5">
         <div className="glass flex w-full max-w-xl items-center gap-2 rounded-2xl p-2 pl-5 focus-within:border-sky"><label htmlFor="word" className="shrink-0 text-soft max-sm:sr-only">Write</label><input id="word" value={text} maxLength={12} autoComplete="off" spellCheck={false} placeholder="Your name" onChange={e => { setText(e.target.value); setModel(null); setNote(''); }} className="min-h-12 w-full bg-transparent text-[1.2rem] outline-none placeholder:text-soft" />{full ? <Button type="button" size="md" onClick={save} className="shrink-0"><Download aria-hidden="true" />Save<span className="max-sm:sr-only">picture</span></Button> : <span className="shrink-0 pr-3 text-[.95rem] whitespace-nowrap text-soft max-sm:hidden">12 letters, any language</span>}</div>
         <p role="status" className={cn('text-soft', !note && 'sr-only')}>{note}</p>
