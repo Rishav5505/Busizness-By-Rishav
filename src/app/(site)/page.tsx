@@ -14,31 +14,34 @@ import { Story } from '@/components/home/Story';
 import { WorldCall } from '@/components/home/WorldCall';
 import { WriteBlocks } from '@/components/WriteBlocks';
 import { Portals } from '@/components/Portals';
-import { VoiceOrb } from '@/components/call/VoiceOrb';
+import { callTurn } from '@/app/call-action';
+import { CallPanel } from '@/components/call/CallPanel';
+import { HELLO } from '@/lib/call/brain';
+import { modelIsOn } from '@/lib/call/model';
 import { Wall } from '@/components/Wall';
 import { Testimonials } from '@/components/Testimonials';
 import { Scene } from '@/components/three/Scene';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { FAQ, SERVICES, SOLUTIONS, TONE } from '@/content/site';
-import { getProjects } from '@/lib/data';
+import { getProjects, getSettings } from '@/lib/data';
 import { Steps } from '@/components/Mix';
 import { getReviews } from '@/lib/rooms';
 import { ldJson } from '@/lib/util';
 import { Mix } from '@/components/Mix';
 
 export default async function Home() {
-  const [work, reviews] = await Promise.all([getProjects(), getReviews()]), real = work.filter(p => !p.isDemo), wall = work.filter(p => p.image).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image })), ring = wall.slice(0, 12);
+  const [work, reviews, { brand }] = await Promise.all([getProjects(), getReviews(), getSettings()]), real = work.filter(p => !p.isDemo), wall = work.filter(p => p.image).map(({ slug, title, kind, color, image }) => ({ slug, title, kind, color, image })), ring = wall.slice(0, 12);
   return (<>
     <Story />
+
+    <section data-light="violet" className="relative overflow-hidden pt-[clamp(48px,6vw,90px)] pb-[clamp(64px,8vw,120px)]"><div className="absolute inset-0 bg-[radial-gradient(60%_70%_at_28%_55%,var(--g1),transparent)]" /><div className="wrap relative"><div className="mb-8 grid items-end gap-x-10 gap-y-4 lg:grid-cols-[1.5fr_1fr]"><Rise text="Call *Shruti* right here" className="h-lg" /><p className="lead">Speak in English or Hindi. She answers questions, books calls, takes messages and checks your website.</p></div><div id="shruti" className="scroll-mt-24"><CallPanel hello={HELLO(brand)} turn={callTurn} openMic={modelIsOn()} /></div></div></section>
 
     {real.length > 0 && <section className="border-y border-line" aria-label="Projects you can open today"><div className="wrap flex flex-wrap items-center gap-x-12 gap-y-1 py-7"><p className="mr-auto text-soft">Projects you can open today</p>{real.slice(0, 5).map(p => <Link key={p.id} href={`/work/${p.slug}`} className="inline-flex min-h-11 items-center text-[1.3rem] font-[560] tracking-[-.03em] text-ink/80 transition-colors hover:text-ink">{p.title}</Link>)}</div></section>}
 
     <section className="relative pt-[clamp(60px,8vw,120px)] pb-[clamp(80px,10.5vw,160px)]"><Cubes set="a" /><div className="wrap relative"><div className="split mb-14 lg:mb-6"><Rise text="What can we *build* for you?" className="h-lg" /><p className="lead">Choose one and watch the blocks change.</p></div><ShapeList items={SERVICES.map(x => ({ href: `/services#${x.id}`, title: x.title, line: x.line, shape: x.shape, tone: TONE[x.id] }))} /></div></section>
 
     <div data-light="violet"><AgentDemo /></div>
-
-    <section className="relative overflow-hidden" id="shruti"><div className="absolute inset-0 bg-[radial-gradient(44%_64%_at_72%_56%,var(--g1),transparent_74%)]" /><div className="wrap relative grid items-center gap-x-[4vw] py-16 lg:grid-cols-2 lg:py-6"><div className="lg:py-20"><Rise text="Now call *Shruti* yourself" className="h-lg max-w-[11ch]" /><p className="lead mt-6 max-w-[38ch]">Shruti is our virtual assistant. Talk to her in English or Hindi. She answers questions, books calls, takes messages and checks your website.</p><Button asChild className="mt-9"><Link href="/call">Call Shruti<ArrowRight aria-hidden="true" /></Link></Button></div><VoiceOrb mood="idle" className="h-[104vw] max-h-[720px] lg:h-[84svh]" /></div></section>
 
     <div className="h-[clamp(80px,10vw,150px)]" />
     {ring.length > 2 && <section aria-labelledby="work-h"><div className="wrap split"><h2 id="work-h" className="h-lg"><Mix>Open our *work* and try it</Mix></h2><div><p className="lead">Turn the ring to look around.</p><Link href="/work" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sky underline-offset-4 hover:underline">All {work.length} projects<ArrowRight className="size-5" aria-hidden="true" /></Link></div></div><Showcase items={ring} /></section>}

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Magnetic, Rise } from '@/components/fx';
@@ -29,7 +29,7 @@ export function Story() {
         <div className="wrap relative flex h-full flex-col justify-end pb-[max(5svh,28px)]">
           <div className={cn('beat', beat === 0 && 'beat-on')} inert={beat !== 0}>
             <Rise as="h1" text="We turn ideas into software" now className="h-xl hero-title" />
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-x-12 gap-y-7 lg:mt-8 lg:block"><div className="lg:mb-8"><p className="lead max-w-[38ch] text-ink/85">AI assistants, business systems, websites and 3D. One team plans it, designs it and builds it.</p></div><div className="flex gap-3 max-sm:w-full max-sm:[&_a]:px-4 max-sm:[&_a]:text-[.88rem] max-sm:[&_svg]:hidden max-sm:[&>*]:shrink-0 sm:flex-wrap"><Magnetic><Button asChild><Link href="/contact">Start a project<ArrowRight aria-hidden="true" /></Link></Button></Magnetic><Magnetic><Button asChild variant="line"><Link href="/work">See the work</Link></Button></Magnetic></div></div>
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-x-12 gap-y-7 lg:mt-8 lg:block"><div className="lg:mb-8"><p className="lead max-w-[38ch] text-ink/85">AI assistants, business systems, websites and 3D. One team plans it, designs it and builds it.</p></div><div className="flex gap-3 max-sm:w-full max-sm:[&_a]:px-4 max-sm:[&_a]:text-[.88rem] max-sm:[&_svg]:hidden max-sm:[&>*]:shrink-0 sm:flex-wrap"><Magnetic><Button asChild><Link href="/contact">Start a project<ArrowRight aria-hidden="true" /></Link></Button></Magnetic><Magnetic><Button asChild variant="line"><Link href="#shruti"><Phone aria-hidden="true" />Call Shruti</Link></Button></Magnetic></div></div>
           </div>
           {LATER.map(([t, d], i) => <div key={t} className={cn('beat beat-later', beat === i + 1 && 'beat-on')}><h2 className="h-lg max-w-[14ch]"><Mix>{t}</Mix></h2><p className="lead mt-5 text-ink/85">{d}</p></div>)}
         </div>
