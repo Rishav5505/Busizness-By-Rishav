@@ -155,7 +155,7 @@
 /* On a wide screen the words stand on the left and the blocks on the right, so neither covers the other */
 @media (min-width: 1024px) { .hero-title { font-size: calc(min(8vw, 17.5svh, 9rem) * var(--hz)); max-width: 6.6em; } .js .story .beat-on:first-child { bottom: 50%; transform: translateY(calc(50% + 34px)); } }
 /* The free Netlify plan shows its badge in the same corner */
-body:has(#nl-badge-frame) button[aria-label='Ask a question'] { bottom: 76px; }
+body:has(#nl-badge-frame) .help { bottom: 76px; }
 /* The ring of projects without WebGL */
 /* The ring without WebGL */
 .stage.plain > img, .stage.plain > canvas { display: none; } .stage.plain { touch-action: pan-y; cursor: grab; } .stage.plain:active { cursor: grabbing; }
