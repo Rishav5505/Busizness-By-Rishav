@@ -14,6 +14,11 @@ export function Movement() {
     const every = setInterval(() => { const now = performance.now(), fps = Math.round(n / (now - at) * 1000); n = 0; at = now; setInfo([`Level: ${tier()}`, `Frames a second: ${fps}`, `Reduce motion: ${document.documentElement.classList.contains('moves') ? 'on, but allowed here' : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ON' : 'off'}`, `Scenes moving: ${document.querySelectorAll('.scene-on').length}`, `Lost: ${lost}`, `Error: ${bad}`, `Graphics: ${gpu}`, `Screen: ${innerWidth} x ${innerHeight}`]); }, 1000);
     return () => { clearTimeout(t); clearInterval(every); cancelAnimationFrame(raf); removeEventListener('webglcontextlost', drop, true); removeEventListener('error', oops); };
   }, []);
+  /* A link to a part of the page still lands on it when the page grows while it loads, unless the visitor has already moved */
+  useEffect(() => {
+    if (location.hash.length < 2) return; let mine = false; const el = document.getElementById(decodeURIComponent(location.hash.slice(1))), moved = () => { mine = true; }, go = () => { if (!mine) el?.scrollIntoView({ behavior: 'instant' }); }, names = ['wheel', 'touchstart', 'keydown', 'pointerdown']; names.forEach(n => addEventListener(n, moved, { passive: true, once: true }));
+    go(); const ts = [250, 900, 1800].map(ms => setTimeout(go, ms)); return () => { ts.forEach(clearTimeout); names.forEach(n => removeEventListener(n, moved)); };
+  }, []);
   const save = (v: 'on' | 'off') => { try { localStorage.setItem('motion', v); } catch { /* private window */ } if (v === 'on') location.reload(); else setStill(false); };
   return <>
     {info && <pre className="fixed bottom-3 left-3 z-[90] max-w-[92vw] rounded-xl bg-white p-4 text-[.85rem] leading-relaxed whitespace-pre-wrap text-black shadow-xl">{info.join('\n')}</pre>}
